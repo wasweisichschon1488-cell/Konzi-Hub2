@@ -30,6 +30,7 @@ export function normalizeCity(rawCity?: string): string {
   if (/^zürich\b/i.test(city) || /^zurich$/i.test(city)) return 'Zürich';
   if (/^freiburg\b/i.test(city)) return 'Freiburg';
   if (/^kiel\b/i.test(city)) return 'Kiel';
+  if (/^bonn\b/i.test(city)) return 'Bonn';
   if (/^prag\b/i.test(city) || /^praha$/i.test(city)) return 'Prag';
 
   // Strip comma suffixes like "Berlin, Germany"

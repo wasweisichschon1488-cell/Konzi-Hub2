@@ -16,6 +16,11 @@ import {
   scrapeCoreTex,
   scrapeTixForGigs,
   scrapeEventimHardHeavy,
+  scrapeSO36,
+  scrapeCassiopeia,
+  scrapeAstra,
+  scrapePunkrockKonzerte,
+  scrapePunkstelle,
   detectGenres,
   parseBands,
 } from './src/server/scrapers';
@@ -143,6 +148,56 @@ const sources: ConcertSource[] = [
     enabled: true,
     status: 'online',
   },
+  {
+    id: 'so36',
+    name: 'SO36 Berlin',
+    url: 'https://www.so36.com/tickets',
+    description: 'Legendärer Punk-, Hardcore- & Subkultur-Club in Berlin-Kreuzberg',
+    focus: ['Punk', 'Hardcore', 'Live', 'Kreuzberg'],
+    type: 'api',
+    enabled: true,
+    status: 'online',
+  },
+  {
+    id: 'cassiopeia',
+    name: 'Cassiopeia Berlin',
+    url: 'https://cassiopeia-berlin.de/club',
+    description: 'RAW-Gelände Club für Punk, Hardcore, Metal, Ska & Indie in Friedrichshain',
+    focus: ['Punk', 'Hardcore', 'Metal', 'Indie', 'Friedrichshain'],
+    type: 'html',
+    enabled: true,
+    status: 'online',
+  },
+  {
+    id: 'astra',
+    name: 'Astra Kulturhaus',
+    url: 'https://www.astra-berlin.de/',
+    description: 'Konzert- und Kulturhalle auf dem RAW-Gelände Berlin für Rock, Punk & Metal',
+    focus: ['Punk', 'Metal', 'Rock', 'Hardcore'],
+    type: 'html',
+    enabled: true,
+    status: 'online',
+  },
+  {
+    id: 'punkrock_konzerte',
+    name: 'Punkrock-Konzerte.de',
+    url: 'https://www.punkrock-konzerte.de/gigs-termine-berlin/',
+    description: 'Akrox Fanzine Gig-Kalender für Berlin, Hamburg, Hannover, Bremen & Norddeutschland',
+    focus: ['Punk', 'Punkrock', 'Hardcore', 'DIY'],
+    type: 'api',
+    enabled: true,
+    status: 'online',
+  },
+  {
+    id: 'punkstelle',
+    name: 'Punkstelle (Köln/Bonn)',
+    url: 'https://www.punkstelle.de/',
+    description: 'Unabhängiger Punk- und Hardcore-Terminkalender für Köln, Bonn & Rheinland',
+    focus: ['Punk', 'Hardcore', 'DIY', 'Köln/Bonn'],
+    type: 'html',
+    enabled: true,
+    status: 'online',
+  },
 ];
 
 // Perform full scan across enabled sources in parallel
@@ -184,6 +239,16 @@ async function runFullScan(): Promise<ScanResult> {
           eventsFromSource = await scrapeTixForGigs();
         } else if (source.id === 'eventim_hard_heavy') {
           eventsFromSource = await scrapeEventimHardHeavy();
+        } else if (source.id === 'so36') {
+          eventsFromSource = await scrapeSO36();
+        } else if (source.id === 'cassiopeia') {
+          eventsFromSource = await scrapeCassiopeia();
+        } else if (source.id === 'astra') {
+          eventsFromSource = await scrapeAstra();
+        } else if (source.id === 'punkrock_konzerte') {
+          eventsFromSource = await scrapePunkrockKonzerte();
+        } else if (source.id === 'punkstelle') {
+          eventsFromSource = await scrapePunkstelle();
         } else if (source.type === 'custom' || source.type === 'rss') {
           eventsFromSource = await scrapeCustomRss(source.url, source.name);
         }

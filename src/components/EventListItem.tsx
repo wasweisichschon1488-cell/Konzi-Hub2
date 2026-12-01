@@ -25,12 +25,12 @@ export const EventListItem: React.FC<EventListItemProps> = ({
   return (
     <div
       onClick={onOpenDetails}
-      className="group bg-[#151515] hover:bg-[#1e1e1e] border border-[#2a2a2a] hover:border-[#FF9000]/50 px-4 py-3 rounded-lg transition-colors cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-3"
+      className="group bg-[#151515] hover:bg-[#1b1b1b] border border-[#FF9000]/55 hover:border-[#FF9000] px-4 py-3 rounded-lg transition-all duration-200 cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-[0_0_14px_rgba(255,144,0,0.16)] hover:shadow-[0_0_24px_rgba(255,144,0,0.4)]"
     >
       {/* Left: Date + Title + Bands */}
       <div className="flex items-start md:items-center gap-3 min-w-0">
         {/* Date block */}
-        <div className="flex flex-col items-center justify-center w-14 shrink-0 bg-black border border-[#2e2e2e] rounded py-1 px-1 text-center font-mono">
+        <div className="flex flex-col items-center justify-center w-14 shrink-0 bg-black border border-[#FF9000]/65 group-hover:border-[#FF9000] rounded py-1 px-1 text-center font-mono shadow-[0_0_10px_rgba(255,144,0,0.2)] transition-all">
           <span className="text-[10px] uppercase font-bold text-[#FF9000] leading-tight">
             {dayOfWeek}
           </span>
@@ -80,16 +80,16 @@ export const EventListItem: React.FC<EventListItemProps> = ({
           </span>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           <button
             onClick={e => {
               e.stopPropagation();
               onToggleFavorite();
             }}
-            className={`p-1.5 rounded transition-colors cursor-pointer ${
+            className={`p-1.5 rounded-md border transition-all cursor-pointer ${
               isFavorite
-                ? 'text-[#FF9000] hover:text-[#FFA31A]'
-                : 'text-neutral-500 hover:text-white'
+                ? 'bg-[#FF9000]/20 border-[#FF9000] text-[#FF9000] shadow-[0_0_10px_rgba(255,144,0,0.35)]'
+                : 'bg-black border-[#FF9000]/45 hover:border-[#FF9000] text-neutral-300 hover:text-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.14)] hover:shadow-[0_0_12px_rgba(255,144,0,0.35)]'
             }`}
             title="Merken"
           >
@@ -101,13 +101,13 @@ export const EventListItem: React.FC<EventListItemProps> = ({
               e.stopPropagation();
               onExportIcs();
             }}
-            className="p-1.5 text-neutral-500 hover:text-white rounded transition-colors cursor-pointer"
+            className="p-1.5 bg-black border border-[#FF9000]/45 hover:border-[#FF9000] text-neutral-300 hover:text-[#FF9000] rounded-md transition-all cursor-pointer shadow-[0_0_8px_rgba(255,144,0,0.14)] hover:shadow-[0_0_12px_rgba(255,144,0,0.35)]"
             title="In Kalender (.ics)"
           >
             <Calendar className="w-4 h-4" />
           </button>
 
-          <ChevronRight className="w-4 h-4 text-neutral-600 group-hover:text-[#FF9000] group-hover:translate-x-0.5 transition-all" />
+          <ChevronRight className="w-4 h-4 text-[#FF9000]/75 group-hover:text-[#FF9000] group-hover:translate-x-0.5 transition-all" />
         </div>
       </div>
     </div>

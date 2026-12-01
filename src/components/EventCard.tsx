@@ -23,7 +23,10 @@ export const EventCard: React.FC<EventCardProps> = ({
   const { dayOfWeek, dayNumber, monthName } = safeParseEventDate(event.date);
 
   return (
-    <article className="group relative bg-[#151515] hover:bg-[#1e1e1e] border border-[#2a2a2a] hover:border-[#FF9000]/50 rounded-xl overflow-hidden transition-all duration-200 flex flex-col justify-between">
+    <article
+      onClick={onOpenDetails}
+      className="group relative bg-[#151515] hover:bg-[#1b1b1b] border border-[#FF9000]/55 hover:border-[#FF9000] rounded-xl overflow-hidden transition-all duration-200 flex flex-col justify-between cursor-pointer shadow-[0_0_16px_rgba(255,144,0,0.18)] hover:shadow-[0_0_26px_rgba(255,144,0,0.42)]"
+    >
       {/* Top Banner / Flyer Thumbnail if present */}
       {event.flyerUrl && (
         <div className="relative h-36 w-full overflow-hidden bg-black">
@@ -45,7 +48,7 @@ export const EventCard: React.FC<EventCardProps> = ({
         <div className="flex items-start justify-between gap-3 mb-3">
           {/* Authentic Punk Gig Date Stamp */}
           <div className="flex items-center gap-2.5">
-            <div className="bg-black border border-[#2e2e2e] group-hover:border-[#FF9000]/60 px-2.5 py-1.5 rounded-lg text-center shrink-0 shadow-sm transition-colors">
+            <div className="bg-black border border-[#FF9000]/65 group-hover:border-[#FF9000] px-2.5 py-1.5 rounded-lg text-center shrink-0 shadow-[0_0_10px_rgba(255,144,0,0.22)] transition-all">
               <span className="block text-[10px] font-mono font-bold tracking-wider text-[#FF9000]">
                 {dayOfWeek}
               </span>
@@ -90,10 +93,10 @@ export const EventCard: React.FC<EventCardProps> = ({
               e.stopPropagation();
               onToggleFavorite();
             }}
-            className={`p-2 rounded-lg border transition-colors cursor-pointer ${
+            className={`p-2 rounded-lg border transition-all cursor-pointer ${
               isFavorite
-                ? 'bg-[#FF9000]/15 border-[#FF9000]/50 text-[#FF9000]'
-                : 'bg-black border-[#2e2e2e] text-neutral-500 hover:text-white'
+                ? 'bg-[#FF9000]/20 border-[#FF9000] text-[#FF9000] shadow-[0_0_12px_rgba(255,144,0,0.38)]'
+                : 'bg-black border-[#FF9000]/45 hover:border-[#FF9000] text-neutral-300 hover:text-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.15)] hover:shadow-[0_0_14px_rgba(255,144,0,0.35)]'
             }`}
             title={isFavorite ? 'Aus Merkliste entfernen' : 'In Merkliste speichern'}
             aria-label="Merken"
@@ -137,21 +140,24 @@ export const EventCard: React.FC<EventCardProps> = ({
           </div>
 
           {/* Quick Actions */}
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={e => {
                 e.stopPropagation();
                 onExportIcs();
               }}
-              className="p-1.5 text-neutral-400 hover:text-white hover:bg-[#2a2a2a] rounded transition-colors cursor-pointer"
+              className="p-1.5 text-neutral-300 hover:text-[#FF9000] bg-black border border-[#FF9000]/45 hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.15)] hover:shadow-[0_0_14px_rgba(255,144,0,0.38)] rounded-md transition-all cursor-pointer"
               title="In Kalender (.ics) exportieren"
               aria-label="Kalenderexport"
             >
               <Calendar className="w-3.5 h-3.5" />
             </button>
             <button
-              onClick={onOpenDetails}
-              className="p-1.5 text-neutral-400 hover:text-[#FF9000] hover:bg-[#2a2a2a] rounded transition-colors cursor-pointer"
+              onClick={e => {
+                e.stopPropagation();
+                onOpenDetails();
+              }}
+              className="p-1.5 text-[#FF9000] hover:text-black bg-black hover:bg-[#FF9000] border border-[#FF9000]/60 hover:border-[#FF9000] shadow-[0_0_10px_rgba(255,144,0,0.2)] hover:shadow-[0_0_16px_rgba(255,144,0,0.48)] rounded-md transition-all cursor-pointer"
               title="Details anzeigen"
               aria-label="Details"
             >

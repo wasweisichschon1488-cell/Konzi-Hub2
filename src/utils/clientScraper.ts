@@ -9,7 +9,20 @@ function cleanText(text?: string | null): string {
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
-    .replace(/&#039;/g, "'")
+    .replace(/&#0*39;|&apos;/g, "'")
+    .replace(/&nbsp;|&#x202[fF];|&#8239;/g, ' ')
+    .replace(/&ndash;|&#8211;/g, '–')
+    .replace(/&mdash;|&#8212;/g, '—')
+    .replace(/&auml;/g, 'ä')
+    .replace(/&ouml;/g, 'ö')
+    .replace(/&uuml;/g, 'ü')
+    .replace(/&Auml;/g, 'Ä')
+    .replace(/&Ouml;/g, 'Ö')
+    .replace(/&Uuml;/g, 'Ü')
+    .replace(/&szlig;/g, 'ß')
+    .replace(/&eacute;/g, 'é')
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(parseInt(dec, 10)))
+    .replace(/[\uFE0E\uFE0F]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -386,6 +399,411 @@ async function scrapeRadarSquatClient(): Promise<ConcertEvent[]> {
 }
 
 /**
+ * Client-Side SO36 Scraper
+ */
+async function scrapeSO36Client(): Promise<ConcertEvent[]> {
+  const text = await fetchWithCorsProxy('https://www.so36.com/tickets.json', true);
+  const data = JSON.parse(text);
+  const products = Array.isArray(data?.products) ? data.products : [];
+
+  const tagMap = new Map<number, string>();
+  if (Array.isArray(data?.tags)) {
+    for (const t of data.tags) {
+      if (t?.id && t?.title) tagMap.set(t.id, String(t.title));
+    }
+  }
+
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const minDateIso = yesterday.toISOString().split('T')[0];
+
+  const events: ConcertEvent[] = [];
+  const skipTitles = /\b(kiezbingo|talk ohne gast|kennen sie kino|kneipenquiz|flohmarkt)\b/i;
+
+  for (const item of products) {
+    try {
+      if (item.type && item.type !== 'Ticket') continue;
+      const title = cleanText(item.title);
+      if (!title || skipTitles.test(title)) continue;
+
+      const dateIso = typeof item.valid_start_on === 'string' ? item.valid_start_on.split('T')[0] : '';
+      if (!dateIso || !/^\d{4}-\d{2}-\d{2}$/.test(dateIso) || dateIso < minDateIso) continue;
+
+      const subtitle = cleanText(item.subtitle);
+      const supertitle = cleanText(item.supertitle);
+      if (/^(?:lesung|kino)$/i.test(supertitle) && !/\b(punk|hardcore|metal|rock|live)\b/i.test(`${title} ${subtitle}`)) {
+        continue;
+      }
+
+      const tagNames = Array.isArray(item.tag_ids)
+        ? item.tag_ids.map((id: number) => tagMap.get(id) || '').filter(Boolean)
+        : [];
+      const fullDisplayTitle = subtitle ? `${title} (${subtitle})` : title;
+      const hasSupportInSub = /\b(?:support|special\s+guests?|guests?|feat\.?|mit)\b|[+&]/i.test(subtitle);
+      const bandSeed = hasSupportInSub
+        ? `${title} + ${subtitle.replace(/^(?:\+?\s*)?(?:special\s+guests?|guests?|support|feat\.?|mit):?\s*/i, '')}`
+        : title;
+
+      const rawImg = item.image?.large?.url || item.image?.url || item.hero_image?.url;
+      const flyerUrl = rawImg ? (rawImg.startsWith('http') ? rawImg : `https://www.so36.com${rawImg}`) : undefined;
+      const sourceUrl = item.url
+        ? item.url.startsWith('http')
+          ? item.url
+          : `https://www.so36.com${item.url}`
+        : 'https://www.so36.com/tickets';
+      const soldOutText = `${item.sold_out_status || ''} ${item.sold_out_status_text || ''}`;
+
+      events.push({
+        id: `so36-${item.id || hashString(title + dateIso)}`,
+        title: fullDisplayTitle,
+        bands: parseBands(bandSeed),
+        date: dateIso,
+        time: cleanText(item.time_begin) || cleanText(item.time_open) || '20:00',
+        venue: 'SO36',
+        city: 'Berlin',
+        address: 'Oranienstraße 190, 10999 Berlin Kreuzberg',
+        genres: detectGenres(`${title} ${subtitle} ${supertitle} Punk`, tagNames),
+        price: cleanText(item.best_price || item.max_price) || 'VVK via SO36',
+        sourceId: 'so36',
+        sourceName: 'SO36 Berlin',
+        sourceUrl,
+        flyerUrl,
+        description: [supertitle, subtitle, item.time_open ? `Einlass: ${item.time_open} Uhr` : '']
+          .filter(Boolean)
+          .join(' · ') || `Live im SO36 Kreuzberg: ${title}`,
+        firstSeenAt: new Date().toISOString(),
+        status: /sold|ausverkauft/i.test(soldOutText) ? 'sold_out' : 'confirmed',
+      });
+    } catch {}
+  }
+
+  return events;
+}
+
+/**
+ * Client-Side Cassiopeia Berlin Scraper
+ */
+async function scrapeCassiopeiaClient(): Promise<ConcertEvent[]> {
+  const baseUrl = 'https://cassiopeia-berlin.de/club';
+  const parser = new DOMParser();
+  const events: ConcertEvent[] = [];
+  const seenKeys = new Set<string>();
+
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const minDateIso = yesterday.toISOString().split('T')[0];
+
+  let nextPageQuery: string | null = '';
+  let pageCount = 0;
+
+  while (nextPageQuery !== null && pageCount < 6) {
+    pageCount++;
+    const pageUrl = nextPageQuery ? `${baseUrl}${nextPageQuery}` : baseUrl;
+    const html = await fetchWithCorsProxy(pageUrl);
+    const doc = parser.parseFromString(html, 'text/html');
+    const items = Array.from(doc.querySelectorAll('.event-item.w-dyn-item'));
+
+    for (const el of items) {
+      try {
+        const linkEl = el.querySelector('a.event-wrapper');
+        const relHref = linkEl?.getAttribute('href') || '';
+        const sourceUrl = relHref.startsWith('http')
+          ? relHref
+          : relHref
+          ? `https://cassiopeia-berlin.de${relHref}`
+          : baseUrl;
+
+        const title = cleanText(
+          el.querySelector('[fs-cmsfilter-field="title"]')?.textContent ||
+            el.querySelector('.subheading.event')?.textContent
+        );
+        if (!title || /\b(quiz|kneipenquiz|bingo|flohmarkt)\b/i.test(title)) continue;
+
+        const category = cleanText(el.querySelector('[fs-cmsfilter-field="category"]')?.textContent);
+        const genreText = cleanText(el.querySelector('[fs-cmsfilter-field="genre"]')?.textContent);
+        if (
+          category &&
+          /party|clubnacht|quiz/i.test(category) &&
+          !/\b(punk|hardcore|metal|emo|ska|rock)\b/i.test(`${title} ${genreText}`)
+        ) {
+          continue;
+        }
+
+        const numericDates = Array.from(el.querySelectorAll('.event-date-wrapper .event-date'))
+          .map(d => cleanText(d.textContent))
+          .filter(t => /^\d{2}$/.test(t));
+        const day = numericDates[0];
+        const month = numericDates[1];
+        const fakerText = cleanText(el.querySelector('[fs-cmsfilter-field="date"]')?.textContent);
+        const yearMatch = fakerText.match(/(20\d{2})/);
+        const year = yearMatch ? yearMatch[1] : String(new Date().getFullYear());
+        if (!day || !month) continue;
+        const dateIso = `${year}-${month}-${day}`;
+        if (dateIso < minDateIso) continue;
+
+        const dedupKey = `${dateIso}_${title.toLowerCase()}`;
+        if (seenKeys.has(dedupKey)) continue;
+        seenKeys.add(dedupKey);
+
+        const timeBegin = cleanText(el.querySelector('.event-details._8')?.textContent) || '20:00';
+        const styleAttr = el.querySelector('.event-image-wrapper')?.getAttribute('style') || '';
+        const imgMatch = styleAttr.match(/url\(["']?([^"')]+)["']?\)/i);
+        const genreParts = genreText ? genreText.split(',').map(g => g.trim()).filter(Boolean) : [];
+
+        events.push({
+          id: `cassiopeia-${hashString(title + dateIso + relHref)}`,
+          title,
+          bands: parseBands(title),
+          date: dateIso,
+          time: /^\d{2}:\d{2}$/.test(timeBegin) ? timeBegin : '20:00',
+          venue: 'Cassiopeia',
+          city: 'Berlin',
+          address: 'Revaler Straße 99, 10245 Berlin Friedrichshain',
+          genres: detectGenres(`${title} ${genreText}`, genreParts),
+          price: 'VVK / AK',
+          sourceId: 'cassiopeia',
+          sourceName: 'Cassiopeia Berlin',
+          sourceUrl,
+          flyerUrl: imgMatch?.[1],
+          description: [category, genreText].filter(Boolean).join(' · ') || `Live im Cassiopeia Berlin: ${title}`,
+          firstSeenAt: new Date().toISOString(),
+          status: 'confirmed',
+        });
+      } catch {}
+    }
+
+    const nextHref = doc.querySelector('.w-pagination-next')?.getAttribute('href');
+    nextPageQuery = nextHref && nextHref.startsWith('?') ? nextHref : null;
+  }
+
+  return events;
+}
+
+/**
+ * Client-Side Astra Kulturhaus Scraper
+ */
+async function scrapeAstraClient(): Promise<ConcertEvent[]> {
+  const url = 'https://www.astra-berlin.de/';
+  const html = await fetchWithCorsProxy(url);
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const minDateIso = yesterday.toISOString().split('T')[0];
+
+  const events: ConcertEvent[] = [];
+  for (const el of Array.from(doc.querySelectorAll('article.event'))) {
+    try {
+      const kind = cleanText(el.querySelector('.event__kind .event__label')?.textContent);
+      if (/^(?:party|kneipenquiz)$/i.test(kind)) continue;
+
+      const title = cleanText(
+        el.querySelector('.event__title-link')?.textContent || el.querySelector('.event__title')?.textContent
+      );
+      if (!title) continue;
+
+      const dateRaw = cleanText(el.querySelector('.event__date--full')?.textContent);
+      const dateMatch = dateRaw.match(/(\d{2})\.(\d{2})\.(\d{2,4})/);
+      if (!dateMatch) continue;
+      const year = dateMatch[3].length === 2 ? `20${dateMatch[3]}` : dateMatch[3];
+      const dateIso = `${year}-${dateMatch[2]}-${dateMatch[1]}`;
+      if (dateIso < minDateIso) continue;
+
+      const startTime = cleanText(el.querySelector('.event__time--start .event__time-value')?.textContent);
+      const doorsTime = cleanText(el.querySelector('.event__time--doors .event__time-value')?.textContent);
+      const subtitle = cleanText(el.querySelector('.event__subtitle')?.textContent);
+      const relHref = el.querySelector('.event__title-link')?.getAttribute('href') || '';
+      const sourceUrl = relHref.startsWith('http')
+        ? relHref
+        : relHref
+        ? `https://www.astra-berlin.de${relHref}`
+        : url;
+
+      const displayTitle = subtitle && /\+|feat\.|mit|support/i.test(subtitle) ? `${title} – ${subtitle}` : title;
+      const bandSeed = /\+|feat\.|support/i.test(subtitle)
+        ? subtitle.replace(/^(?:feat\.?|mit|support:?)\s*/i, '')
+        : title;
+
+      events.push({
+        id: `astra-${hashString(title + dateIso + relHref)}`,
+        title: displayTitle,
+        bands: parseBands(bandSeed),
+        date: dateIso,
+        time: /^\d{2}:\d{2}$/.test(startTime) ? startTime : /^\d{2}:\d{2}$/.test(doorsTime) ? doorsTime : '20:00',
+        venue: 'Astra Kulturhaus',
+        city: 'Berlin',
+        address: 'Revaler Straße 99, 10245 Berlin Friedrichshain',
+        genres: detectGenres(`${title} ${subtitle} ${kind}`),
+        price: 'VVK via Astra Berlin',
+        sourceId: 'astra',
+        sourceName: 'Astra Kulturhaus',
+        sourceUrl,
+        flyerUrl: el.querySelector('img.image__src')?.getAttribute('src') || undefined,
+        description: [kind, subtitle, doorsTime ? `Einlass: ${doorsTime} Uhr` : ''].filter(Boolean).join(' · ') ||
+          `Konzert im Astra Kulturhaus Berlin: ${title}`,
+        firstSeenAt: new Date().toISOString(),
+        status: el.classList.contains('event--sold-out') ? 'sold_out' : 'confirmed',
+      });
+    } catch {}
+  }
+
+  return events;
+}
+
+/**
+ * Client-Side Punkrock-Konzerte.de Scraper
+ */
+async function scrapePunkrockKonzerteClient(): Promise<ConcertEvent[]> {
+  const text = await fetchWithCorsProxy('https://www.punkrock-konzerte.de/backend/getData.php', true);
+  const data = JSON.parse(text);
+  const gigs = Array.isArray(data?.gigs) ? data.gigs : [];
+
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const minDateIso = yesterday.toISOString().split('T')[0];
+
+  const events: ConcertEvent[] = [];
+  for (const gig of gigs) {
+    try {
+      const title = cleanText(gig.descr);
+      const dateIso = typeof gig.date === 'string' ? gig.date.trim() : '';
+      if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(dateIso) || dateIso < minDateIso) continue;
+
+      const venue = cleanText(gig.location) || 'Club / DIY Space';
+      const city = cleanText(gig.city) || 'Berlin';
+      const rawTime = typeof gig.time === 'string' ? gig.time.trim() : '';
+      const time = rawTime && rawTime !== '00:00:00' ? rawTime.slice(0, 5) : '20:00';
+      const sourceUrl =
+        cleanText(gig.info) || cleanText(gig.fb) || 'https://www.punkrock-konzerte.de/gigs-termine-berlin/';
+      const rawFlyer = cleanText(gig.flyer);
+
+      events.push({
+        id: `prk-${gig.id || hashString(title + dateIso + venue)}`,
+        title,
+        bands: parseBands(title),
+        date: dateIso,
+        time,
+        venue,
+        city,
+        address: `${venue}, ${city}`,
+        genres: detectGenres(`${title} Punk Punkrock`),
+        price: 'VVK / AK',
+        sourceId: 'punkrock_konzerte',
+        sourceName: 'Punkrock-Konzerte.de',
+        sourceUrl: sourceUrl.startsWith('http') ? sourceUrl : `https://${sourceUrl}`,
+        flyerUrl: rawFlyer && /\.(?:jpg|jpeg|png|webp|gif)(?:\?.*)?$/i.test(rawFlyer) ? rawFlyer : undefined,
+        description: `Punkrock-Konzerte.de Termin: ${title} in ${venue} (${city}).`,
+        firstSeenAt: new Date().toISOString(),
+        status: 'confirmed',
+      });
+    } catch {}
+  }
+
+  return events;
+}
+
+/**
+ * Client-Side Punkstelle Köln/Bonn Scraper
+ */
+async function scrapePunkstelleClient(): Promise<ConcertEvent[]> {
+  const url = 'https://www.punkstelle.de/';
+  const html = await fetchWithCorsProxy(url);
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const minDateIso = yesterday.toISOString().split('T')[0];
+
+  const events: ConcertEvent[] = [];
+  for (const el of Array.from(doc.querySelectorAll('.row.event'))) {
+    try {
+      const dateRaw = cleanText(el.querySelector('.date')?.textContent);
+      const bodyRaw = cleanText(el.querySelector('.concert-title')?.textContent);
+      if (!dateRaw || !bodyRaw) continue;
+
+      const dateMatch = dateRaw.match(/(\d{2})\.(\d{2})\.(\d{4})/);
+      if (!dateMatch) continue;
+      const dateIso = `${dateMatch[3]}-${dateMatch[2]}-${dateMatch[1]}`;
+      if (dateIso < minDateIso) continue;
+
+      let time = '20:00';
+      const timeMatch = bodyRaw.match(/\bab\s+(\d{1,2})(?:[:.](\d{2}))?\s*(?:Uhr)?/i);
+      if (timeMatch) {
+        time = `${timeMatch[1].padStart(2, '0')}:${timeMatch[2] || '00'}`;
+      }
+
+      let rawCity = 'Köln';
+      let withoutCity = bodyRaw;
+      const citySplit = bodyRaw.match(/^(.*)\s+\/\s+([^/]+?)\.?\s*$/);
+      if (citySplit) {
+        withoutCity = citySplit[1].trim();
+        rawCity = citySplit[2].trim();
+      }
+      let city = rawCity;
+      if (/^köln\b/i.test(rawCity)) city = 'Köln';
+      else if (/^bonn\b/i.test(rawCity)) city = 'Bonn';
+
+      const locSplit = withoutCity.match(
+        /^(.*?)(?:\s+ab\s+\d{1,2}(?:[:.]\d{2})?\s*(?:Uhr)?\s*|\s+)(?:im|in\s+der|in\s+den|auf\s+dem|auf\s+der|am)\s+(.+)$/i
+      );
+      let titlePart = withoutCity;
+      let venue = 'Club / DIY Space';
+      let street = '';
+      if (locSplit) {
+        titlePart = locSplit[1].trim();
+        const locPart = locSplit[2].trim();
+        const streetMatch = locPart.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+        if (streetMatch) {
+          venue = streetMatch[1].trim();
+          street = streetMatch[2].trim();
+        } else {
+          venue = locPart;
+        }
+      }
+
+      const genreHints: string[] = [];
+      const titleWithoutGenres = titlePart
+        .replace(/\(([^)]+)\)/g, (__, inner) => {
+          genreHints.push(inner);
+          return '';
+        })
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const linkHref = el.querySelector('.concert-title a')?.getAttribute('href');
+      const sourceUrl = linkHref
+        ? linkHref.startsWith('http')
+          ? linkHref
+          : new URL(linkHref, url).href
+        : url;
+
+      events.push({
+        id: `punkstelle-${hashString(titlePart + dateIso + venue)}`,
+        title: titleWithoutGenres || titlePart,
+        bands: parseBands(titleWithoutGenres || titlePart),
+        date: dateIso,
+        time,
+        venue: venue || 'Club / DIY Space',
+        city,
+        address: [street, rawCity].filter(Boolean).join(', '),
+        genres: detectGenres(`${titlePart} ${genreHints.join(' ')} Punk`),
+        price: 'VVK / AK',
+        sourceId: 'punkstelle',
+        sourceName: 'Punkstelle (Köln/Bonn)',
+        sourceUrl,
+        description: bodyRaw,
+        firstSeenAt: new Date().toISOString(),
+        status: 'confirmed',
+      });
+    } catch {}
+  }
+
+  return events;
+}
+
+/**
  * Full Client-Side Scan Engine
  * Executes directly in the user's browser without requiring a Node.js backend!
  */
@@ -402,6 +820,11 @@ export async function runClientSideScan(
     mad_tourbooking: scrapeMadClient,
     metal_de: scrapeMetalDeClient,
     radar_squat: scrapeRadarSquatClient,
+    so36: scrapeSO36Client,
+    cassiopeia: scrapeCassiopeiaClient,
+    astra: scrapeAstraClient,
+    punkrock_konzerte: scrapePunkrockKonzerteClient,
+    punkstelle: scrapePunkstelleClient,
   };
 
   const updatedSources = sources.map(s => ({ ...s }));

@@ -106,7 +106,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   const quickCities = citiesList.slice(0, 7);
 
   return (
-    <div className="bg-[#151515] border border-[#2a2a2a] rounded-xl mb-6 overflow-hidden">
+    <div className="bg-[#151515] border border-[#FF9000]/45 rounded-xl mb-6 overflow-hidden shadow-[0_0_14px_rgba(255,144,0,0.12)]">
       {/* Compact Always-Visible Toggle Header */}
       <div
         onClick={() => setIsExpanded(prev => !prev)}
@@ -159,7 +159,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               e.stopPropagation();
               setIsExpanded(prev => !prev);
             }}
-            className="flex items-center gap-1 px-2.5 py-1 rounded bg-black border border-[#2e2e2e] hover:border-[#FF9000]/60 text-neutral-200 hover:text-[#FF9000] font-semibold transition-colors cursor-pointer"
+            className="flex items-center gap-1 px-2.5 py-1 rounded bg-black border border-[#FF9000]/60 hover:border-[#FF9000] text-neutral-100 hover:text-[#FF9000] font-semibold transition-all cursor-pointer shadow-[0_0_10px_rgba(255,144,0,0.2)] hover:shadow-[0_0_14px_rgba(255,144,0,0.4)]"
           >
             <span>{isExpanded ? 'Einklappen' : 'Aufklappen'}</span>
             {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -269,10 +269,10 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             {/* Quick City Buttons */}
             <button
               onClick={() => onSelectCity('all')}
-              className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`px-2.5 py-1 text-xs rounded-md font-medium border transition-all cursor-pointer whitespace-nowrap ${
                 selectedCity === 'all'
-                  ? 'bg-[#FF9000] text-black font-bold'
-                  : 'bg-black hover:bg-[#242424] text-neutral-300 border border-[#2e2e2e]'
+                  ? 'bg-[#FF9000] border-[#FF9000] text-black font-bold shadow-[0_0_12px_rgba(255,144,0,0.45)]'
+                  : 'bg-black hover:bg-[#242424] text-neutral-200 border-[#FF9000]/40 hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.12)]'
               }`}
             >
               Alle Regionen
@@ -282,10 +282,10 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               <button
                 key={c.city}
                 onClick={() => onSelectCity(selectedCity === c.city ? 'all' : c.city)}
-                className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                className={`px-2.5 py-1 text-xs rounded-md font-medium border transition-all cursor-pointer whitespace-nowrap ${
                   selectedCity.toLowerCase() === c.city.toLowerCase()
-                    ? 'bg-[#FF9000] text-black font-bold'
-                    : 'bg-black hover:bg-[#242424] text-neutral-300 border border-[#2e2e2e]'
+                    ? 'bg-[#FF9000] border-[#FF9000] text-black font-bold shadow-[0_0_12px_rgba(255,144,0,0.45)]'
+                    : 'bg-black hover:bg-[#242424] text-neutral-200 border-[#FF9000]/40 hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.12)]'
                 }`}
               >
                 {c.city}
@@ -311,10 +311,10 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               <button
                 key={item.key}
                 onClick={() => onSelectDateFilter(item.key as DateFilterType)}
-                className={`px-3 py-1 text-xs rounded-md font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                className={`px-3 py-1 text-xs rounded-md font-medium border transition-all cursor-pointer whitespace-nowrap ${
                   dateFilter === item.key
-                    ? 'bg-[#FF9000] text-black font-bold'
-                    : 'bg-black hover:bg-[#242424] text-neutral-300 border border-[#2e2e2e]'
+                    ? 'bg-[#FF9000] border-[#FF9000] text-black font-bold shadow-[0_0_12px_rgba(255,144,0,0.45)]'
+                    : 'bg-black hover:bg-[#242424] text-neutral-200 border-[#FF9000]/40 hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.12)]'
                 }`}
               >
                 {item.label}
