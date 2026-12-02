@@ -367,7 +367,24 @@ export default function App() {
       });
   }, [events, selectedCity]);
 
-  // 11. Filter Logic
+  // 11. Date counts for interactive Calendar picker (scoped to active city, sources, and venues)
+  const eventDateCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    const excludedSourceSet = new Set(excludedSources);
+    const excludedVenueSet = new Set(excludedVenues.map(v => v.trim().toLowerCase()));
+
+    for (const ev of events) {
+      if (selectedCity !== 'all' && !matchesCity(ev.city, ev.address, selectedCity)) continue;
+      if (excludedSourceSet.has(ev.sourceId)) continue;
+      if (excludedVenueSet.has(ev.venue.trim().toLowerCase())) continue;
+      if (ev.date) {
+        counts[ev.date] = (counts[ev.date] || 0) + 1;
+      }
+    }
+    return counts;
+  }, [events, selectedCity, excludedSources, excludedVenues]);
+
+  // 12. Filter Logic
   const filteredEvents = useMemo(() => {
     let result = [...events];
 
@@ -587,6 +604,7 @@ export default function App() {
           onSelectDateFilter={setDateFilter}
           customDate={customDate}
           onSelectCustomDate={setCustomDate}
+          eventDateCounts={eventDateCounts}
           selectedCity={selectedCity}
           onSelectCity={handleSelectCity}
           citiesList={citiesList}

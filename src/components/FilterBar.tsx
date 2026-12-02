@@ -13,9 +13,12 @@ import {
   SlidersHorizontal,
   ChevronDown,
   ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   ArrowUpDown,
 } from 'lucide-react';
 import { ConcertSource } from '../types/concert';
+import { formatLocalDateIso } from '../utils/cities';
 
 export type DateFilterType = 'all' | 'today' | 'tomorrow' | 'weekend' | 'week' | 'month' | 'custom';
 
@@ -37,6 +40,7 @@ interface FilterBarProps {
   onSelectDateFilter: (f: DateFilterType) => void;
   customDate: string;
   onSelectCustomDate: (d: string) => void;
+  eventDateCounts?: Record<string, number>;
   selectedCity: string;
   onSelectCity: (city: string) => void;
   citiesList: { city: string; count: number }[];
@@ -64,6 +68,38 @@ const POPULAR_GENRES = [
   'DIY / Soli',
 ];
 
+const MONTH_NAMES_DE = [
+  'Januar',
+  'Februar',
+  'März',
+  'April',
+  'Mai',
+  'Juni',
+  'Juli',
+  'August',
+  'September',
+  'Oktober',
+  'November',
+  'Dezember',
+];
+
+const WEEKDAYS_DE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+
+function parseIsoMonthYear(isoDate: string): { year: number; month: number } {
+  const match = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (match) {
+    return { year: parseInt(match[1], 10), month: parseInt(match[2], 10) - 1 };
+  }
+  const now = new Date();
+  return { year: now.getFullYear(), month: now.getMonth() };
+}
+
+function formatGermanShortDate(isoDate: string): string {
+  const match = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return isoDate;
+  return `${match[3]}.${match[2]}.${match[1]}`;
+}
+
 export const FilterBar: React.FC<FilterBarProps> = ({
   searchQuery,
   onSearchChange,
@@ -82,6 +118,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   onSelectDateFilter,
   customDate,
   onSelectCustomDate,
+  eventDateCounts = {},
   selectedCity,
   onSelectCity,
   citiesList,
@@ -97,8 +134,38 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   const [isGenreOpen, setIsGenreOpen] = useState(false);
   const [isSourcesOpen, setIsSourcesOpen] = useState(false);
   const [isVenuesOpen, setIsVenuesOpen] = useState(false);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [calendarMonth, setCalendarMonth] = useState<{ year: number; month: number }>(() =>
+    parseIsoMonthYear(customDate)
+  );
   const [showAllVenues, setShowAllVenues] = useState(false);
   const [venueFilterText, setVenueFilterText] = useState('');
+
+  const todayIso = useMemo(() => formatLocalDateIso(new Date()), []);
+
+  const calendarCells = useMemo(() => {
+    const { year, month } = calendarMonth;
+    const firstDay = new Date(year, month, 1);
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const leadingEmpty = (firstDay.getDay() + 6) % 7; // Monday = 0 ... Sunday = 6
+
+    const cells: Array<{ day: number | null; iso: string | null }> = [];
+    for (let i = 0; i < leadingEmpty; i++) {
+      cells.push({ day: null, iso: null });
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = formatLocalDateIso(new Date(year, month, d));
+      cells.push({ day: d, iso });
+    }
+    return cells;
+  }, [calendarMonth]);
+
+  const handleShiftMonth = (delta: number) => {
+    setCalendarMonth(prev => {
+      const shifted = new Date(prev.year, prev.month + delta, 1);
+      return { year: shifted.getFullYear(), month: shifted.getMonth() };
+    });
+  };
 
   const excludedVenueSet = useMemo(
     () => new Set(excludedVenues.map(v => v.toLowerCase())),
@@ -329,49 +396,209 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             ))}
           </div>
 
-          {/* 3. Date Segmented Controls */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-1">
-            <span className="text-xs font-semibold text-neutral-300 flex items-center gap-1 mr-2">
-              <Calendar className="w-3.5 h-3.5 text-[#FF9000]" />
-              <span>Tag:</span>
-            </span>
+          {/* 3. Date Segmented Controls + Clickable Kalender */}
+          <div className="space-y-2.5 pt-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-semibold text-neutral-300 flex items-center gap-1 mr-2">
+                <Calendar className="w-3.5 h-3.5 text-[#FF9000]" />
+                <span>Tag:</span>
+              </span>
 
-            {[
-              { key: 'all', label: 'Alle Termine' },
-              { key: 'today', label: 'Heute' },
-              { key: 'tomorrow', label: 'Morgen' },
-              { key: 'weekend', label: 'Dieses Wochenende' },
-              { key: 'week', label: 'Nächste 7 Tage' },
-              { key: 'month', label: 'Dieser Monat' },
-            ].map(item => (
-              <button
-                key={item.key}
-                onClick={() => onSelectDateFilter(item.key as DateFilterType)}
-                className={`px-3 py-1 text-xs rounded-md font-medium border transition-all cursor-pointer whitespace-nowrap ${
-                  dateFilter === item.key
-                    ? 'bg-[#FF9000] border-[#FF9000] text-black font-bold shadow-[0_0_12px_rgba(255,144,0,0.45)]'
-                    : 'bg-black hover:bg-[#242424] text-neutral-200 border-[#FF9000]/40 hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.12)]'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
+              {[
+                { key: 'all', label: 'Alle Termine' },
+                { key: 'today', label: 'Heute' },
+                { key: 'tomorrow', label: 'Morgen' },
+                { key: 'weekend', label: 'Dieses Wochenende' },
+                { key: 'week', label: 'Nächste 7 Tage' },
+                { key: 'month', label: 'Dieser Monat' },
+              ].map(item => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => {
+                    onSelectDateFilter(item.key as DateFilterType);
+                    setIsCalendarOpen(false);
+                  }}
+                  className={`px-3 py-1 text-xs rounded-md font-medium border transition-all cursor-pointer whitespace-nowrap ${
+                    dateFilter === item.key
+                      ? 'bg-[#FF9000] border-[#FF9000] text-black font-bold shadow-[0_0_12px_rgba(255,144,0,0.45)]'
+                      : 'bg-black hover:bg-[#242424] text-neutral-200 border-[#FF9000]/40 hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.12)]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
 
-            {/* Custom Date Input */}
-            <div className="flex items-center gap-1.5 ml-auto">
-              <input
-                type="date"
-                value={customDate}
-                onChange={e => {
-                  onSelectCustomDate(e.target.value);
-                  onSelectDateFilter('custom');
-                }}
-                className={`text-xs px-2.5 py-1 rounded bg-black border text-neutral-200 focus:outline-none focus:border-[#FF9000] cursor-pointer ${
-                  dateFilter === 'custom' ? 'border-[#FF9000] text-[#FF9000] font-bold' : 'border-[#2e2e2e]'
-                }`}
-                title="Eigenes Datum wählen"
-              />
+              {/* Kalender Toggle Button */}
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsCalendarOpen(prev => {
+                      const next = !prev;
+                      if (next) {
+                        setCalendarMonth(parseIsoMonthYear(customDate));
+                      }
+                      return next;
+                    });
+                  }}
+                  aria-expanded={isCalendarOpen}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-md font-medium border transition-all cursor-pointer whitespace-nowrap ${
+                    dateFilter === 'custom' && customDate
+                      ? 'bg-[#FF9000] border-[#FF9000] text-black font-bold shadow-[0_0_12px_rgba(255,144,0,0.45)]'
+                      : isCalendarOpen
+                      ? 'bg-[#242424] border-[#FF9000] text-[#FF9000] font-bold shadow-[0_0_12px_rgba(255,144,0,0.3)]'
+                      : 'bg-black hover:bg-[#242424] text-neutral-200 border-[#FF9000]/40 hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.12)]'
+                  }`}
+                  title="Klickbaren Kalender öffnen, um einen Tag auszuwählen"
+                >
+                  <Calendar className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    {dateFilter === 'custom' && customDate
+                      ? `Kalender (${formatGermanShortDate(customDate)})`
+                      : 'Kalender'}
+                  </span>
+                  {isCalendarOpen ? (
+                    <ChevronUp className="w-3.5 h-3.5 shrink-0" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                  )}
+                </button>
+
+                {dateFilter === 'custom' && customDate && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelectCustomDate('');
+                      onSelectDateFilter('all');
+                    }}
+                    className="p-1 rounded-md bg-black border border-[#FF9000]/40 hover:border-[#FF9000] text-neutral-400 hover:text-[#FF9000] transition-colors cursor-pointer"
+                    title="Datum-Auswahl aufheben"
+                    aria-label="Datum-Auswahl aufheben"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
+
+            {/* Interactive Clickable Dark-Mode Calendar Panel */}
+            {isCalendarOpen && (
+              <div className="bg-black border border-[#FF9000]/60 rounded-xl p-3.5 max-w-sm shadow-[0_0_20px_rgba(255,144,0,0.2)]">
+                {/* Month / Year Navigation */}
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <button
+                    type="button"
+                    onClick={() => handleShiftMonth(-1)}
+                    className="p-1.5 rounded-md bg-[#151515] hover:bg-[#242424] border border-[#2e2e2e] hover:border-[#FF9000] text-neutral-200 hover:text-[#FF9000] transition-colors cursor-pointer"
+                    aria-label="Vorheriger Monat"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-white tracking-wide">
+                      {MONTH_NAMES_DE[calendarMonth.month]} {calendarMonth.year}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setCalendarMonth(parseIsoMonthYear(todayIso))}
+                      className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#151515] hover:bg-[#242424] border border-[#FF9000]/40 text-[#FF9000] cursor-pointer transition-colors"
+                      title="Zu aktuellem Monat springen"
+                    >
+                      Heute
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleShiftMonth(1)}
+                    className="p-1.5 rounded-md bg-[#151515] hover:bg-[#242424] border border-[#2e2e2e] hover:border-[#FF9000] text-neutral-200 hover:text-[#FF9000] transition-colors cursor-pointer"
+                    aria-label="Nächster Monat"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Weekday Headers */}
+                <div className="grid grid-cols-7 gap-1 mb-1.5 text-center">
+                  {WEEKDAYS_DE.map(wd => (
+                    <div
+                      key={wd}
+                      className="text-[10px] font-mono font-semibold uppercase text-neutral-500 py-0.5"
+                    >
+                      {wd}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Clickable Day Grid */}
+                <div className="grid grid-cols-7 gap-1">
+                  {calendarCells.map((cell, idx) => {
+                    if (!cell.day || !cell.iso) {
+                      return <div key={`empty-${idx}`} className="h-9" />;
+                    }
+
+                    const iso = cell.iso;
+                    const count = eventDateCounts[iso] || 0;
+                    const isSelected = dateFilter === 'custom' && customDate === iso;
+                    const isToday = iso === todayIso;
+
+                    return (
+                      <button
+                        key={iso}
+                        type="button"
+                        onClick={() => {
+                          onSelectCustomDate(iso);
+                          onSelectDateFilter('custom');
+                          setIsCalendarOpen(false);
+                        }}
+                        title={
+                          count > 0
+                            ? `${formatGermanShortDate(iso)} · ${count} ${count === 1 ? 'Konzert' : 'Konzerte'}`
+                            : `${formatGermanShortDate(iso)} · Keine Termine gelistet`
+                        }
+                        className={`relative h-9 rounded-md text-xs border flex flex-col items-center justify-center transition-all cursor-pointer ${
+                          isSelected
+                            ? 'bg-[#FF9000] border-[#FF9000] text-black font-bold shadow-[0_0_12px_rgba(255,144,0,0.5)]'
+                            : isToday
+                            ? 'bg-[#1a1a1a] border-[#FF9000]/80 text-[#FF9000] font-bold hover:bg-[#242424]'
+                            : count > 0
+                            ? 'bg-[#151515] hover:bg-[#242424] border-[#FF9000]/35 hover:border-[#FF9000] text-white font-medium'
+                            : 'bg-[#0c0c0c] hover:bg-[#181818] border-[#222222] hover:border-[#FF9000]/40 text-neutral-500 hover:text-neutral-200'
+                        }`}
+                      >
+                        <span className="leading-none">{cell.day}</span>
+                        {count > 0 && (
+                          <span
+                            className={`mt-1 w-1.5 h-1.5 rounded-full ${
+                              isSelected
+                                ? 'bg-black'
+                                : 'bg-[#FF9000] shadow-[0_0_6px_rgba(255,144,0,0.85)]'
+                            }`}
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Calendar Legend & Close */}
+                <div className="mt-3 pt-2 border-t border-[#1f1f1f] flex items-center justify-between text-[11px] text-neutral-400">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[#FF9000] shadow-[0_0_6px_rgba(255,144,0,0.85)] inline-block" />
+                    <span>Konzerte an diesem Tag</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsCalendarOpen(false)}
+                    className="text-neutral-400 hover:text-[#FF9000] underline underline-offset-2 cursor-pointer"
+                  >
+                    Schließen
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* 4. Collapsible Genre Section */}
