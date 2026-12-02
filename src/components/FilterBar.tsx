@@ -94,6 +94,9 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   onResetFilters,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isGenreOpen, setIsGenreOpen] = useState(false);
+  const [isSourcesOpen, setIsSourcesOpen] = useState(false);
+  const [isVenuesOpen, setIsVenuesOpen] = useState(false);
   const [showAllVenues, setShowAllVenues] = useState(false);
   const [venueFilterText, setVenueFilterText] = useState('');
 
@@ -371,183 +374,277 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             </div>
           </div>
 
-          {/* 4. Genre Quick Buttons */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-1">
-            <span className="text-xs font-semibold text-neutral-300 flex items-center gap-1 mr-2">
-              <Tag className="w-3.5 h-3.5 text-[#FF9000]" />
-              <span>Genre:</span>
-            </span>
+          {/* 4. Collapsible Genre Section */}
+          <div className="rounded-lg border border-[#2a2a2a] bg-black/50 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setIsGenreOpen(prev => !prev)}
+              aria-expanded={isGenreOpen}
+              className="w-full px-3 py-2 flex items-center justify-between gap-2 text-xs hover:bg-[#1a1a1a] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-2">
+                <Tag className="w-3.5 h-3.5 text-[#FF9000]" />
+                <span className="font-semibold text-neutral-200">Genre</span>
+                <span
+                  className={`text-[11px] font-mono px-1.5 py-0.5 rounded ${
+                    selectedGenre !== 'Alle'
+                      ? 'bg-[#FF9000]/20 text-[#FF9000] border border-[#FF9000]/40 font-bold'
+                      : 'text-neutral-400'
+                  }`}
+                >
+                  {selectedGenre}
+                </span>
+              </div>
+              <span className="flex items-center gap-1 text-[11px] text-neutral-400">
+                <span>{isGenreOpen ? 'Einklappen' : 'Auswählen'}</span>
+                {isGenreOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+              </span>
+            </button>
 
-            {POPULAR_GENRES.map(g => (
-              <button
-                key={g}
-                onClick={() => onSelectGenre(g)}
-                className={`px-2.5 py-1 text-xs rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                  selectedGenre === g
-                    ? 'bg-[#FF9000] text-black font-bold'
-                    : 'bg-black hover:bg-[#242424] text-neutral-400 hover:text-white border border-[#2e2e2e]'
-                }`}
-              >
-                {g}
-              </button>
-            ))}
+            {isGenreOpen && (
+              <div className="px-3 pb-3 pt-2 border-t border-[#242424] flex flex-wrap items-center gap-1.5">
+                {POPULAR_GENRES.map(g => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => onSelectGenre(g)}
+                    className={`px-2.5 py-1 text-xs rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                      selectedGenre === g
+                        ? 'bg-[#FF9000] text-black font-bold'
+                        : 'bg-black hover:bg-[#242424] text-neutral-400 hover:text-white border border-[#2e2e2e]'
+                    }`}
+                  >
+                    {g}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* 5. Sources Multi-Toggle (All active by default, click to deactivate) */}
-          <div className="pt-3 border-t border-[#262626] space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2 text-xs">
+          {/* 5. Collapsible Sources Multi-Toggle (All active by default, click to deactivate) */}
+          <div className="rounded-lg border border-[#2a2a2a] bg-black/50 overflow-hidden">
+            <div
+              onClick={() => setIsSourcesOpen(prev => !prev)}
+              role="button"
+              tabIndex={0}
+              aria-expanded={isSourcesOpen}
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setIsSourcesOpen(prev => !prev);
+                }
+              }}
+              className="w-full px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs hover:bg-[#1a1a1a] transition-colors cursor-pointer select-none"
+            >
+              <div className="flex items-center gap-2">
                 <Globe className="w-3.5 h-3.5 text-[#FF9000]" />
-                <span className="font-semibold text-neutral-200">Quellen:</span>
-                <span className="text-[11px] font-mono text-neutral-400">
-                  {sources.length - excludedSources.length}/{sources.length} aktiv · Klick zum Ein-/Ausblenden
+                <span className="font-semibold text-neutral-200">Quellen</span>
+                <span
+                  className={`text-[11px] font-mono px-1.5 py-0.5 rounded ${
+                    excludedSources.length > 0
+                      ? 'bg-[#FF9000]/20 text-[#FF9000] border border-[#FF9000]/40 font-bold'
+                      : 'text-neutral-400'
+                  }`}
+                >
+                  {sources.length - excludedSources.length}/{sources.length} aktiv
                 </span>
               </div>
 
-              <div className="flex items-center gap-2 text-[11px]">
+              <div className="flex items-center gap-3">
                 {excludedSources.length > 0 && (
                   <button
                     type="button"
-                    onClick={onEnableAllSources}
-                    className="text-[#FF9000] hover:text-[#FFA31A] font-semibold underline underline-offset-2 cursor-pointer"
+                    onClick={e => {
+                      e.stopPropagation();
+                      onEnableAllSources();
+                    }}
+                    className="text-[11px] text-[#FF9000] hover:text-[#FFA31A] font-semibold underline underline-offset-2 cursor-pointer"
                   >
                     Alle aktivieren
                   </button>
                 )}
-                {excludedSources.length < sources.length && (
-                  <button
-                    type="button"
-                    onClick={onDisableAllSources}
-                    className="text-neutral-400 hover:text-white underline underline-offset-2 cursor-pointer"
-                  >
-                    Alle abwählen
-                  </button>
-                )}
+                <span className="flex items-center gap-1 text-[11px] text-neutral-400">
+                  <span>{isSourcesOpen ? 'Einklappen' : 'Anpassen'}</span>
+                  {isSourcesOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                </span>
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
-              {sources.map(src => {
-                const isActive = !excludedSources.includes(src.id);
-                return (
-                  <button
-                    key={src.id}
-                    type="button"
-                    onClick={() => onToggleExcludedSource(src.id)}
-                    title={isActive ? `${src.name} deaktivieren` : `${src.name} wieder aktivieren`}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border transition-all cursor-pointer ${
-                      isActive
-                        ? 'bg-[#FF9000]/15 border-[#FF9000]/65 text-white hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.16)]'
-                        : 'bg-black/60 border-[#262626] text-neutral-500 line-through hover:text-neutral-300 hover:border-neutral-600'
-                    }`}
-                  >
-                    {isActive ? (
-                      <Check className="w-3 h-3 text-[#FF9000] shrink-0" />
-                    ) : (
-                      <X className="w-3 h-3 text-neutral-600 shrink-0" />
-                    )}
-                    <span className="font-medium">{src.name}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {isSourcesOpen && (
+              <div className="px-3 pb-3 pt-2 border-t border-[#242424] space-y-2">
+                <div className="flex items-center justify-between text-[11px] text-neutral-400">
+                  <span>Klicke auf eine Quelle zum Deaktivieren oder Aktivieren:</span>
+                  {excludedSources.length < sources.length && (
+                    <button
+                      type="button"
+                      onClick={onDisableAllSources}
+                      className="text-neutral-400 hover:text-white underline underline-offset-2 cursor-pointer"
+                    >
+                      Alle abwählen
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {sources.map(src => {
+                    const isActive = !excludedSources.includes(src.id);
+                    return (
+                      <button
+                        key={src.id}
+                        type="button"
+                        onClick={() => onToggleExcludedSource(src.id)}
+                        title={isActive ? `${src.name} deaktivieren` : `${src.name} wieder aktivieren`}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border transition-all cursor-pointer ${
+                          isActive
+                            ? 'bg-[#FF9000]/15 border-[#FF9000]/65 text-white hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.16)]'
+                            : 'bg-black/60 border-[#262626] text-neutral-500 line-through hover:text-neutral-300 hover:border-neutral-600'
+                        }`}
+                      >
+                        {isActive ? (
+                          <Check className="w-3 h-3 text-[#FF9000] shrink-0" />
+                        ) : (
+                          <X className="w-3 h-3 text-neutral-600 shrink-0" />
+                        )}
+                        <span className="font-medium">{src.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* 6. Venues Multi-Toggle (All active by default, click to deactivate) */}
-          <div className="pt-3 border-t border-[#262626] space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2 text-xs">
+          {/* 6. Collapsible Venues Multi-Toggle (All active by default, click to deactivate) */}
+          <div className="rounded-lg border border-[#2a2a2a] bg-black/50 overflow-hidden">
+            <div
+              onClick={() => setIsVenuesOpen(prev => !prev)}
+              role="button"
+              tabIndex={0}
+              aria-expanded={isVenuesOpen}
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setIsVenuesOpen(prev => !prev);
+                }
+              }}
+              className="w-full px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs hover:bg-[#1a1a1a] transition-colors cursor-pointer select-none"
+            >
+              <div className="flex items-center gap-2">
                 <MapPin className="w-3.5 h-3.5 text-[#FF9000]" />
-                <span className="font-semibold text-neutral-200">Veranstaltungsorte:</span>
-                <span className="text-[11px] font-mono text-neutral-400">
-                  {venuesWithCounts.length - excludedVenues.length}/{venuesWithCounts.length} aktiv · Klick zum Ein-/Ausblenden
+                <span className="font-semibold text-neutral-200">Veranstaltungsorte</span>
+                <span
+                  className={`text-[11px] font-mono px-1.5 py-0.5 rounded ${
+                    excludedVenues.length > 0
+                      ? 'bg-[#FF9000]/20 text-[#FF9000] border border-[#FF9000]/40 font-bold'
+                      : 'text-neutral-400'
+                  }`}
+                >
+                  {venuesWithCounts.length - excludedVenues.length}/{venuesWithCounts.length} aktiv
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                <input
-                  type="text"
-                  value={venueFilterText}
-                  onChange={e => setVenueFilterText(e.target.value)}
-                  placeholder="Ort suchen..."
-                  className="px-2.5 py-1 rounded bg-black border border-[#2e2e2e] focus:border-[#FF9000] outline-none text-xs text-white placeholder-neutral-500 w-36 sm:w-44"
-                />
-
+              <div className="flex items-center gap-3">
                 {excludedVenues.length > 0 && (
                   <button
                     type="button"
-                    onClick={onEnableAllVenues}
-                    className="text-[#FF9000] hover:text-[#FFA31A] font-semibold underline underline-offset-2 cursor-pointer"
+                    onClick={e => {
+                      e.stopPropagation();
+                      onEnableAllVenues();
+                    }}
+                    className="text-[11px] text-[#FF9000] hover:text-[#FFA31A] font-semibold underline underline-offset-2 cursor-pointer"
                   >
                     Alle aktivieren
                   </button>
                 )}
-                {excludedVenues.length < venuesWithCounts.length && venuesWithCounts.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={onDisableAllVenues}
-                    className="text-neutral-400 hover:text-white underline underline-offset-2 cursor-pointer"
-                  >
-                    Alle abwählen
-                  </button>
-                )}
+                <span className="flex items-center gap-1 text-[11px] text-neutral-400">
+                  <span>{isVenuesOpen ? 'Einklappen' : 'Anpassen'}</span>
+                  {isVenuesOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                </span>
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
-              {visibleVenues.map(({ venue, count }) => {
-                const isActive = !excludedVenueSet.has(venue.toLowerCase());
-                return (
-                  <button
-                    key={venue}
-                    type="button"
-                    onClick={() => onToggleExcludedVenue(venue)}
-                    title={isActive ? `${venue} ausblenden` : `${venue} wieder einblenden`}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border transition-all cursor-pointer ${
-                      isActive
-                        ? 'bg-[#FF9000]/15 border-[#FF9000]/55 text-white hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.14)]'
-                        : 'bg-black/60 border-[#262626] text-neutral-500 line-through hover:text-neutral-300 hover:border-neutral-600'
-                    }`}
-                  >
-                    {isActive ? (
-                      <Check className="w-3 h-3 text-[#FF9000] shrink-0" />
-                    ) : (
-                      <X className="w-3 h-3 text-neutral-600 shrink-0" />
+            {isVenuesOpen && (
+              <div className="px-3 pb-3 pt-2 border-t border-[#242424] space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <span className="text-neutral-400">Klicke auf einen Ort zum Aus- oder Einblenden:</span>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      type="text"
+                      value={venueFilterText}
+                      onChange={e => setVenueFilterText(e.target.value)}
+                      placeholder="Ort suchen..."
+                      className="px-2.5 py-1 rounded bg-black border border-[#2e2e2e] focus:border-[#FF9000] outline-none text-xs text-white placeholder-neutral-500 w-36 sm:w-44"
+                    />
+
+                    {excludedVenues.length < venuesWithCounts.length && venuesWithCounts.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={onDisableAllVenues}
+                        className="text-neutral-400 hover:text-white underline underline-offset-2 cursor-pointer"
+                      >
+                        Alle abwählen
+                      </button>
                     )}
-                    <span className="font-medium">{venue}</span>
-                    <span className="text-[10px] font-mono text-neutral-400">({count})</span>
-                  </button>
-                );
-              })}
+                  </div>
+                </div>
 
-              {venuesWithCounts.length > 16 && !venueFilterText.trim() && (
-                <button
-                  type="button"
-                  onClick={() => setShowAllVenues(prev => !prev)}
-                  className="px-2.5 py-1 rounded-md text-xs font-semibold bg-black border border-dashed border-[#FF9000]/45 text-[#FF9000] hover:border-[#FF9000] transition-colors cursor-pointer"
-                >
-                  {showAllVenues ? 'Weniger anzeigen' : `+ Alle ${venuesWithCounts.length} Orte anzeigen`}
-                </button>
-              )}
-            </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {visibleVenues.map(({ venue, count }) => {
+                    const isActive = !excludedVenueSet.has(venue.toLowerCase());
+                    return (
+                      <button
+                        key={venue}
+                        type="button"
+                        onClick={() => onToggleExcludedVenue(venue)}
+                        title={isActive ? `${venue} ausblenden` : `${venue} wieder einblenden`}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border transition-all cursor-pointer ${
+                          isActive
+                            ? 'bg-[#FF9000]/15 border-[#FF9000]/55 text-white hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.14)]'
+                            : 'bg-black/60 border-[#262626] text-neutral-500 line-through hover:text-neutral-300 hover:border-neutral-600'
+                        }`}
+                      >
+                        {isActive ? (
+                          <Check className="w-3 h-3 text-[#FF9000] shrink-0" />
+                        ) : (
+                          <X className="w-3 h-3 text-neutral-600 shrink-0" />
+                        )}
+                        <span className="font-medium">{venue}</span>
+                        <span className="text-[10px] font-mono text-neutral-400">({count})</span>
+                      </button>
+                    );
+                  })}
 
-            {/* Results Counter & Reset Filter */}
-            <div className="flex items-center justify-end gap-3 text-xs pt-1">
-              <span className="text-neutral-400 font-mono">
-                <strong className="text-white">{totalFiltered}</strong> Konzerte gefunden
-              </span>
+                  {venuesWithCounts.length > 16 && !venueFilterText.trim() && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllVenues(prev => !prev)}
+                      className="px-2.5 py-1 rounded-md text-xs font-semibold bg-black border border-dashed border-[#FF9000]/45 text-[#FF9000] hover:border-[#FF9000] transition-colors cursor-pointer"
+                    >
+                      {showAllVenues ? 'Weniger anzeigen' : `+ Alle ${venuesWithCounts.length} Orte anzeigen`}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
 
-              {hasActiveFilters && (
-                <button
-                  type="button"
-                  onClick={onResetFilters}
-                  className="flex items-center gap-1 text-xs text-[#FF9000] hover:text-[#FFA31A] underline underline-offset-2 cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                  <span>Filter zurücksetzen</span>
-                </button>
-              )}
-            </div>
+          {/* Results Counter & Reset Filter */}
+          <div className="flex items-center justify-end gap-3 text-xs pt-1">
+            <span className="text-neutral-400 font-mono">
+              <strong className="text-white">{totalFiltered}</strong> Konzerte gefunden
+            </span>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={onResetFilters}
+                className="flex items-center gap-1 text-xs text-[#FF9000] hover:text-[#FFA31A] underline underline-offset-2 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Filter zurücksetzen</span>
+              </button>
+            )}
           </div>
         </div>
       )}
