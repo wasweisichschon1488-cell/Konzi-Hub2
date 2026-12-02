@@ -36,3 +36,35 @@ body {
   background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
   background-size: 22px 22px;
 }
+
+@keyframes punk-bob {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-2px) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(1px) rotate(1.5deg);
+  }
+  75% {
+    transform: translateY(-1.5px) rotate(-2deg);
+  }
+}
+
+@keyframes mohawk-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 6px rgba(255, 144, 0, 0.55));
+  }
+  50% {
+    filter: drop-shadow(0 0 12px rgba(255, 163, 26, 0.9));
+  }
+}
+
+.animate-punk-bob {
+  animation: punk-bob 1.35s ease-in-out infinite;
+}
+
+.animate-mohawk-pulse {
+  animation: mohawk-pulse 1.6s ease-in-out infinite;
+}

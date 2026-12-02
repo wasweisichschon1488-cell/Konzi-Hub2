@@ -71,9 +71,9 @@ export default function App() {
   // View & Filter state
   const [currentView, setCurrentView] = useState<'events' | 'favorites' | 'alerts' | 'sources'>('events');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedVenue, setSelectedVenue] = useState('all');
+  const [excludedVenues, setExcludedVenues] = useState<string[]>([]);
   const [selectedGenre, setSelectedGenre] = useState('Alle');
-  const [selectedSource, setSelectedSource] = useState('all');
+  const [excludedSources, setExcludedSources] = useState<string[]>([]);
   const [dateFilter, setDateFilter] = useState<DateFilterType>('all');
   const [customDate, setCustomDate] = useState('');
   const [selectedCity, setSelectedCity] = useState<string>(() => getUserSettings().cityFilterDefault || 'Berlin');
@@ -257,11 +257,11 @@ export default function App() {
     if (next) playNotificationSound();
   };
 
-  // 6. City Selection Handler (persists choice & keeps venue consistent)
+  // 6. City Selection Handler (persists choice & keeps venue exclusions scoped cleanly)
   const handleSelectCity = useCallback(
     (city: string) => {
       setSelectedCity(city);
-      setSelectedVenue('all');
+      setExcludedVenues([]);
       saveUserSettings({ ...getUserSettings(), cityFilterDefault: city });
     },
     []
@@ -270,9 +270,9 @@ export default function App() {
   // Reset pagination when filters change
   useEffect(() => {
     setVisibleLimit(120);
-  }, [selectedCity, selectedVenue, selectedGenre, selectedSource, dateFilter, customDate, searchQuery, currentView]);
+  }, [selectedCity, excludedVenues, selectedGenre, excludedSources, dateFilter, customDate, searchQuery, currentView]);
 
-  // 7. Source Toggle
+  // 7. Source Toggle (in SourcesModal + live UI exclusion)
   const handleToggleSource = async (id: string, enabled: boolean) => {
     try {
       await fetch(`/api/sources/${id}`, {
@@ -282,8 +282,26 @@ export default function App() {
       }).catch(() => {});
     } finally {
       setSources(prev => prev.map(s => (s.id === id ? { ...s, enabled } : s)));
+      setExcludedSources(prev =>
+        enabled ? prev.filter(sId => sId !== id) : prev.includes(id) ? prev : [...prev, id]
+      );
     }
   };
+
+  const handleToggleExcludedSource = useCallback((sourceId: string) => {
+    setExcludedSources(prev =>
+      prev.includes(sourceId) ? prev.filter(id => id !== sourceId) : [...prev, sourceId]
+    );
+  }, []);
+
+  const handleToggleExcludedVenue = useCallback((venue: string) => {
+    const norm = venue.trim();
+    setExcludedVenues(prev =>
+      prev.some(v => v.toLowerCase() === norm.toLowerCase())
+        ? prev.filter(v => v.toLowerCase() !== norm.toLowerCase())
+        : [...prev, norm]
+    );
+  }, []);
 
   // 8. Add Custom Source
   const handleAddCustomSource = async (name: string, url: string, focus: string[]) => {
@@ -324,8 +342,8 @@ export default function App() {
   // 9. Derived Cities List for City Switcher
   const citiesList = useMemo(() => extractCitiesList(events), [events]);
 
-  // 10. Derived Venues List & Popular Venues scoped to Selected City
-  const { venuesList, popularVenuesForCity } = useMemo(() => {
+  // 10. Derived Venues List with counts scoped to Selected City (sorted by iconic/count desc)
+  const venuesWithCounts = useMemo(() => {
     const venueCounts = new Map<string, number>();
     for (const ev of events) {
       if (!matchesCity(ev.city, ev.address, selectedCity)) continue;
@@ -335,23 +353,18 @@ export default function App() {
       }
     }
 
-    const sortedAlpha = Array.from(venueCounts.keys()).sort((a, b) => a.localeCompare(b, 'de'));
-
-    let popular: string[] = [];
-    if (selectedCity.toLowerCase() === 'berlin') {
-      popular = BERLIN_ICONIC_VENUES.filter(v =>
-        sortedAlpha.some(sv => sv.toLowerCase().includes(v.toLowerCase()))
-      );
-      if (popular.length === 0) popular = BERLIN_ICONIC_VENUES.slice(0, 6);
-    } else {
-      popular = Array.from(venueCounts.entries())
-        .filter(([name]) => !/^club\s*\/\s*(halle|diy|open)/i.test(name))
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 6)
-        .map(([name]) => name);
-    }
-
-    return { venuesList: sortedAlpha, popularVenuesForCity: popular };
+    const isBerlin = selectedCity.toLowerCase() === 'berlin';
+    return Array.from(venueCounts.entries())
+      .map(([venue, count]) => ({ venue, count }))
+      .sort((a, b) => {
+        if (isBerlin) {
+          const aIconic = BERLIN_ICONIC_VENUES.some(iv => a.venue.toLowerCase().includes(iv.toLowerCase())) ? 1 : 0;
+          const bIconic = BERLIN_ICONIC_VENUES.some(iv => b.venue.toLowerCase().includes(iv.toLowerCase())) ? 1 : 0;
+          if (bIconic !== aIconic) return bIconic - aIconic;
+        }
+        if (b.count !== a.count) return b.count - a.count;
+        return a.venue.localeCompare(b.venue, 'de');
+      });
   }, [events, selectedCity]);
 
   // 11. Filter Logic
@@ -384,14 +397,16 @@ export default function App() {
       result = result.filter(ev => matchesCity(ev.city, ev.address, selectedCity));
     }
 
-    // Venue Filter
-    if (selectedVenue !== 'all') {
-      result = result.filter(ev => ev.venue.toLowerCase().includes(selectedVenue.toLowerCase()));
+    // Venue Exclusion Filter (all active by default, click to deactivate)
+    if (excludedVenues.length > 0) {
+      const excludedVenueSet = new Set(excludedVenues.map(v => v.trim().toLowerCase()));
+      result = result.filter(ev => !excludedVenueSet.has(ev.venue.trim().toLowerCase()));
     }
 
-    // Source Filter
-    if (selectedSource !== 'all') {
-      result = result.filter(ev => ev.sourceId === selectedSource);
+    // Source Exclusion Filter (all active by default, click to deactivate)
+    if (excludedSources.length > 0) {
+      const excludedSourceSet = new Set(excludedSources);
+      result = result.filter(ev => !excludedSourceSet.has(ev.sourceId));
     }
 
     // Genre Filter
@@ -461,9 +476,9 @@ export default function App() {
     favorites,
     notificationRules,
     selectedCity,
-    selectedVenue,
+    excludedVenues,
     selectedGenre,
-    selectedSource,
+    excludedSources,
     dateFilter,
     customDate,
     searchQuery,
@@ -480,9 +495,9 @@ export default function App() {
 
   const handleResetFilters = () => {
     setSearchQuery('');
-    setSelectedVenue('all');
+    setExcludedVenues([]);
     setSelectedGenre('Alle');
-    setSelectedSource('all');
+    setExcludedSources([]);
     setDateFilter('all');
     setCustomDate('');
     handleSelectCity('all');
@@ -557,12 +572,16 @@ export default function App() {
         <FilterBar
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          selectedVenue={selectedVenue}
-          onSelectVenue={setSelectedVenue}
+          excludedVenues={excludedVenues}
+          onToggleExcludedVenue={handleToggleExcludedVenue}
+          onEnableAllVenues={() => setExcludedVenues([])}
+          onDisableAllVenues={() => setExcludedVenues(venuesWithCounts.map(v => v.venue))}
           selectedGenre={selectedGenre}
           onSelectGenre={setSelectedGenre}
-          selectedSource={selectedSource}
-          onSelectSource={setSelectedSource}
+          excludedSources={excludedSources}
+          onToggleExcludedSource={handleToggleExcludedSource}
+          onEnableAllSources={() => setExcludedSources([])}
+          onDisableAllSources={() => setExcludedSources(sources.map(s => s.id))}
           sources={sources}
           dateFilter={dateFilter}
           onSelectDateFilter={setDateFilter}
@@ -575,8 +594,7 @@ export default function App() {
           onToggleViewMode={setViewMode}
           sortBy={sortBy}
           onSelectSortBy={setSortBy}
-          venuesList={venuesList}
-          popularVenuesForCity={popularVenuesForCity}
+          venuesWithCounts={venuesWithCounts}
           totalFiltered={filteredEvents.length}
           onResetFilters={handleResetFilters}
         />
@@ -710,6 +728,8 @@ export default function App() {
         lastScan={lastScan}
         isScanning={isScanning}
         totalEvents={events.length}
+        excludedSources={excludedSources}
+        onToggleExcludedSource={handleToggleExcludedSource}
         onOpenSourcesModal={() => setIsSourcesModalOpen(true)}
         onTriggerScan={handleTriggerScan}
       />

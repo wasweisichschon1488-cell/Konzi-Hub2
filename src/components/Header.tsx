@@ -1,5 +1,6 @@
 import React from 'react';
 import { Bell, Bookmark, SlidersHorizontal, RefreshCw, Volume2, VolumeX, Sparkles, MapPin } from 'lucide-react';
+import { KonziHubLogo } from './KonziHubLogo';
 
 interface HeaderProps {
   currentView: 'events' | 'favorites' | 'alerts' | 'sources';
@@ -33,20 +34,9 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-40 bg-black/95 backdrop-blur-md border-b border-[#262626]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 lg:gap-6">
-        {/* Zone 1: Brand Wordmark (Konzi-Hub iconic style) */}
+        {/* Zone 1: Brand Wordmark (Animated morphing Konzi-Hub <-> Punker mit Irokese) */}
         <div className="flex items-center gap-3 shrink-0">
-          <button
-            onClick={() => onSelectView('events')}
-            className="text-left group cursor-pointer focus:outline-none flex items-center"
-            aria-label="Konzi-Hub Startseite"
-          >
-            <span className="font-display font-black text-2xl sm:text-[26px] tracking-tight text-white group-hover:text-neutral-200 transition-colors whitespace-nowrap flex items-center">
-              <span>Konzi</span>
-              <span className="ml-1 bg-[#FF9000] group-hover:bg-[#FFA31A] text-black px-2 py-0.5 rounded-[5px] font-black tracking-tight leading-none transition-colors">
-                Hub
-              </span>
-            </span>
-          </button>
+          <KonziHubLogo onClick={() => onSelectView('events')} />
 
           {/* Compact City Switcher in Top Bar */}
           <div className="hidden sm:flex items-center gap-1 bg-[#1b1b1b] border border-[#2f2f2f] hover:border-[#FF9000]/60 rounded-lg px-2 py-1 transition-colors">

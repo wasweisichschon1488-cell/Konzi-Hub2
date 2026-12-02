@@ -7,6 +7,8 @@ interface ScannerBannerProps {
   lastScan: ScanResult | null;
   isScanning: boolean;
   totalEvents: number;
+  excludedSources: string[];
+  onToggleExcludedSource: (sourceId: string) => void;
   onOpenSourcesModal: () => void;
   onTriggerScan: () => void;
 }
@@ -16,6 +18,8 @@ export const ScannerBanner: React.FC<ScannerBannerProps> = ({
   lastScan,
   isScanning,
   totalEvents,
+  excludedSources,
+  onToggleExcludedSource,
   onOpenSourcesModal,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -107,39 +111,49 @@ export const ScannerBanner: React.FC<ScannerBannerProps> = ({
           </div>
         </div>
 
-        {/* Expanded Source Chips */}
+        {/* Expanded Source Chips (1-click toggle to deactivate/reactivate) */}
         {isExpanded && (
-          <div className="mt-3 pt-3 border-t border-[#242424] flex flex-wrap items-center gap-2">
-            {activeSources.map(src => {
-              const isSrcScanning = isScanning && src.status === 'scanning';
-              const isError = src.status === 'error';
+          <div className="mt-3 pt-3 border-t border-[#242424] space-y-2">
+            <p className="text-[11px] font-mono text-neutral-500">
+              Alle Quellen aktiv — zum Ausblenden einfach anklicken:
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              {activeSources.map(src => {
+                const isSrcScanning = isScanning && src.status === 'scanning';
+                const isError = src.status === 'error';
+                const isExcluded = excludedSources.includes(src.id);
 
-              return (
-                <div
-                  key={src.id}
-                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border transition-colors ${
-                    isError
-                      ? 'bg-rose-950/30 border-rose-800/50 text-rose-300'
-                      : isSrcScanning
-                      ? 'bg-[#FF9000]/15 border-[#FF9000]/50 text-[#FF9000]'
-                      : 'bg-[#1b1b1b] border-[#2e2e2e] text-neutral-300'
-                  }`}
-                  title={src.description}
-                >
-                  {isSrcScanning ? (
-                    <Loader2 className="w-3 h-3 animate-spin text-[#FF9000]" />
-                  ) : isError ? (
-                    <AlertTriangle className="w-3 h-3 text-rose-400" />
-                  ) : (
-                    <CheckCircle2 className="w-3 h-3 text-[#FF9000]" />
-                  )}
-                  <span className="font-medium">{src.name}</span>
-                  {src.eventCount !== undefined && src.eventCount > 0 && (
-                    <span className="text-[10px] font-mono text-neutral-400">({src.eventCount})</span>
-                  )}
-                </div>
-              );
-            })}
+                return (
+                  <button
+                    key={src.id}
+                    type="button"
+                    onClick={() => onToggleExcludedSource(src.id)}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border transition-all cursor-pointer ${
+                      isExcluded
+                        ? 'bg-black/50 border-[#262626] text-neutral-500 line-through opacity-70 hover:opacity-100 hover:text-neutral-300'
+                        : isError
+                        ? 'bg-rose-950/30 border-rose-800/50 text-rose-300 hover:border-rose-500'
+                        : isSrcScanning
+                        ? 'bg-[#FF9000]/15 border-[#FF9000]/50 text-[#FF9000]'
+                        : 'bg-[#1b1b1b] border-[#FF9000]/45 hover:border-[#FF9000] text-neutral-200 shadow-[0_0_8px_rgba(255,144,0,0.12)]'
+                    }`}
+                    title={`${src.name} ${isExcluded ? 'wieder aktivieren' : 'deaktivieren'} — ${src.description}`}
+                  >
+                    {isSrcScanning ? (
+                      <Loader2 className="w-3 h-3 animate-spin text-[#FF9000]" />
+                    ) : isError ? (
+                      <AlertTriangle className="w-3 h-3 text-rose-400" />
+                    ) : (
+                      <CheckCircle2 className={`w-3 h-3 ${isExcluded ? 'text-neutral-600' : 'text-[#FF9000]'}`} />
+                    )}
+                    <span className="font-medium">{src.name}</span>
+                    {src.eventCount !== undefined && src.eventCount > 0 && (
+                      <span className="text-[10px] font-mono text-neutral-400">({src.eventCount})</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>
