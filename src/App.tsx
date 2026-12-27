@@ -259,6 +259,12 @@ export default function App() {
     setFavorites(getFavorites());
   };
 
+  // 3b. Merge enriched event details (e.g. real ticket price / Knox club name) into state
+  const handleEventUpdated = useCallback((updated: ConcertEvent) => {
+    setEvents(prev => prev.map(ev => (ev.id === updated.id ? { ...ev, ...updated } : ev)));
+    setSelectedEventModal(prev => (prev && prev.id === updated.id ? { ...prev, ...updated } : prev));
+  }, []);
+
   // 4. Save Notification Rules
   const handleSaveNotificationRules = (newRules: NotificationRule[]) => {
     setNotificationRules(newRules);
@@ -734,6 +740,7 @@ export default function App() {
         onClose={() => setSelectedEventModal(null)}
         isFavorite={selectedEventModal ? favorites.includes(selectedEventModal.id) : false}
         onToggleFavorite={() => selectedEventModal && handleToggleFavorite(selectedEventModal.id)}
+        onEventUpdated={handleEventUpdated}
       />
 
       <NotificationModal

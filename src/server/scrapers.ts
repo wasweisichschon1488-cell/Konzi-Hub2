@@ -51,6 +51,282 @@ function fetchTextHttp(
   });
 }
 
+// Extract clean formatted Euro amount from numeric string (e.g. "24.5" -> "24,50 €")
+function formatEuroAmount(val: number): string {
+  return `${val.toFixed(2).replace('.', ',')} €`;
+}
+
+function parseEuroNumber(raw?: string | null): number | null {
+  if (!raw) return null;
+  const cleaned = cleanText(raw).replace(/[^\d.,]/g, '');
+  if (!cleaned) return null;
+  const normalized = cleaned.includes(',')
+    ? cleaned.replace(/\./g, '').replace(',', '.')
+    : cleaned;
+  const num = parseFloat(normalized);
+  return Number.isFinite(num) ? num : null;
+}
+
+/**
+ * Extract realistic ticket price from free text (ignores nonsense values like CSS or years).
+ */
+export function extractPriceFromText(text?: string | null): string | null {
+  if (!text) return null;
+  const t = cleanText(text);
+  if (!t) return null;
+
+  // Explicit VVK + AK pair
+  const vvkAk = t.match(
+    /\b(?:vvk|vorverkauf)[:\s]*(?:ab\s*)?(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:€|eur)\b[\s\/|·,-]+(?:ak|abendkasse)[:\s]*(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:€|eur)\b/i
+  );
+  if (vvkAk) {
+    const v1 = parseEuroNumber(vvkAk[1]);
+    const v2 = parseEuroNumber(vvkAk[2]);
+    if (v1 && v2 && v1 >= 1 && v1 <= 500 && v2 >= 1 && v2 <= 500) {
+      return `VVK ${formatEuroAmount(v1)} · AK ${formatEuroAmount(v2)}`;
+    }
+  }
+
+  // Range like "12-15 €" or "12 - 15 EUR"
+  const range = t.match(/\b(\d{1,3}(?:[.,]\d{1,2})?)\s*[-–]\s*(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:€|eur)\b/i);
+  if (range) {
+    const v1 = parseEuroNumber(range[1]);
+    const v2 = parseEuroNumber(range[2]);
+    if (v1 && v2 && v1 >= 1 && v2 <= 500 && v2 >= v1) {
+      return `${formatEuroAmount(v1)} – ${formatEuroAmount(v2)}`;
+    }
+  }
+
+  // Prefixed price like "ab 18,50 €", "VVK 15 €", "AK 20 €", "Eintritt: 12 €"
+  const prefixed = t.match(
+    /\b(ab|vvk|ak|eintritt|preis|kosten)[:\s]*(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:€|eur)\b/i
+  );
+  if (prefixed) {
+    const v = parseEuroNumber(prefixed[2]);
+    if (v && v >= 1 && v <= 500) {
+      const label = prefixed[1].toLowerCase() === 'ab' ? 'ab ' : `${prefixed[1].toUpperCase()} `;
+      if (/^(eintritt|preis|kosten)$/i.test(prefixed[1])) {
+        return formatEuroAmount(v);
+      }
+      return `${label}${formatEuroAmount(v)}`;
+    }
+  }
+
+  // Plain "15 €" / "24,90 €" / "EUR 18"
+  const plain = t.match(/\b(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:€|eur)\b|\b(?:€|eur)\s*(\d{1,3}(?:[.,]\d{1,2})?)\b/i);
+  if (plain) {
+    const v = parseEuroNumber(plain[1] || plain[2]);
+    if (v && v >= 1 && v <= 500) {
+      return formatEuroAmount(v);
+    }
+  }
+
+  if (/\b(eintritt\s*frei|umsonst|kostenlos|free\s*entry)\b/i.test(t)) {
+    return 'Eintritt frei';
+  }
+  if (/\b(hutkasse|hutspende|spendenbasis|auf\s+spendenbasis|pay\s+what\s+you\s+can)\b/i.test(t)) {
+    return 'Spende / Hutkasse';
+  }
+
+  return null;
+}
+
+/**
+ * Extract realistic ticket price from an event detail HTML page
+ * (supports Astra .prices blocks, Schema.org JSON-LD offers, and visible text fallback).
+ */
+export function extractPriceFromHtml(html: string): string | null {
+  if (!html) return null;
+  const $ = cheerio.load(html);
+
+  // 1. Astra Kulturhaus structured price block
+  const astraPrices: { label: string; value: number }[] = [];
+  $('.prices .price').each((_, el) => {
+    const v = parseEuroNumber($(el).find('.price__value').text());
+    const lbl = cleanText($(el).find('.price__label').clone().children().remove().end().text());
+    if (v && v >= 1 && v <= 500) {
+      const shortLbl = /vorverkauf|vvk/i.test(lbl) ? 'VVK' : /abendkasse|ak/i.test(lbl) ? 'AK' : '';
+      astraPrices.push({ label: shortLbl, value: v });
+    }
+  });
+  if (astraPrices.length > 0) {
+    astraPrices.sort((a, b) => a.value - b.value);
+    const seen = new Set<string>();
+    const formatted = astraPrices
+      .filter(p => {
+        const key = `${p.label}-${p.value}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .map(p => (p.label ? `${p.label} ${formatEuroAmount(p.value)}` : formatEuroAmount(p.value)));
+    if (formatted.length > 0) return formatted.join(' · ');
+  }
+
+  // 2. Schema.org JSON-LD structured offers (TixForGigs, ticket shops, venues)
+  const schemaLow = html.match(/"lowPrice"\s*:\s*"?(\d{1,3}(?:[.,]\d{1,2})?)"?/i);
+  const schemaHigh = html.match(/"highPrice"\s*:\s*"?(\d{1,3}(?:[.,]\d{1,2})?)"?/i);
+  const schemaSingle = html.match(/"price"\s*:\s*"?(\d{1,3}(?:[.,]\d{1,2})?)"?/i);
+
+  const low = schemaLow ? parseEuroNumber(schemaLow[1]) : null;
+  const high = schemaHigh ? parseEuroNumber(schemaHigh[1]) : null;
+  const single = schemaSingle ? parseEuroNumber(schemaSingle[1]) : null;
+
+  if (low && low >= 1 && low <= 500) {
+    if (high && high > low && high <= 500) return `ab ${formatEuroAmount(low)}`;
+    return formatEuroAmount(low);
+  }
+  if (single && single >= 1 && single <= 500) {
+    return formatEuroAmount(single);
+  }
+
+  // 3. Visible text fallback (strip script/style first to avoid CSS/JS numbers)
+  $('script, style, noscript, svg').remove();
+  const bodyText = cleanText($('main, article, .event, .content, body').first().text());
+  return extractPriceFromText(bodyText);
+}
+
+// In-memory cache for fetched detail page prices/metadata (avoids re-fetching unchanged pages)
+const detailPriceCache = new Map<string, { price: string | null; ts: number }>();
+const DETAIL_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+
+async function fetchCachedHtmlPrice(url: string, timeoutMs = 7000): Promise<string | null> {
+  if (!url || !/^https?:\/\//i.test(url)) return null;
+  const cached = detailPriceCache.get(url);
+  if (cached && Date.now() - cached.ts < DETAIL_CACHE_TTL_MS) {
+    return cached.price;
+  }
+
+  try {
+    const res = await fetchTextHttp(
+      url,
+      {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,*/*',
+        'Accept-Language': 'de-DE,de;q=0.9',
+      },
+      timeoutMs
+    );
+    if (res.status >= 200 && res.status < 300) {
+      const price = extractPriceFromHtml(res.text);
+      detailPriceCache.set(url, { price, ts: Date.now() });
+      return price;
+    }
+  } catch {
+    // ignore transient error
+  }
+
+  detailPriceCache.set(url, { price: null, ts: Date.now() - DETAIL_CACHE_TTL_MS + 10 * 60 * 1000 });
+  return null;
+}
+
+/**
+ * Check if a concert price string is missing an actual numeric/free value.
+ */
+export function isPlaceholderPrice(price?: string | null): boolean {
+  if (!price) return true;
+  const p = price.trim();
+  if (!p) return true;
+  if (/\d/.test(p) && !/^0([.,]0+)?\s*€?$/.test(p)) return false;
+  if (/eintritt\s*frei|kostenlos|spende|hutkasse/i.test(p)) return false;
+  return true;
+}
+
+/**
+ * Enrich a single event on demand with real ticket price (and exact club/venue for Knox).
+ */
+export async function enrichConcertDetails(ev: ConcertEvent): Promise<Partial<ConcertEvent>> {
+  const updates: Partial<ConcertEvent> = {};
+  if (!ev.sourceUrl || !/^https?:\/\//i.test(ev.sourceUrl)) return updates;
+
+  // Special handling for Knox DB detail pages (via reader relay when direct times out)
+  if (ev.sourceId === 'knox' && /knox\.p-u-n-k\.de\/db\/index\.php\?id=\d+/i.test(ev.sourceUrl)) {
+    let html = '';
+    try {
+      const direct = await fetchTextHttp(
+        ev.sourceUrl,
+        { 'User-Agent': 'KonziHub/1.0 (DIY Concert Finder)', 'Accept': 'text/html,*/*' },
+        5000
+      );
+      if (direct.status >= 200 && direct.status < 300) html = direct.text;
+    } catch {
+      html = '';
+    }
+    if (!html) {
+      try {
+        const relay = await fetchTextHttp(
+          `https://r.jina.ai/${ev.sourceUrl}`,
+          {
+            'User-Agent': 'KonziHub/1.0 (DIY Concert Finder)',
+            'X-Return-Format': 'html',
+            'Accept': 'text/html,*/*',
+          },
+          15000
+        );
+        if (relay.status >= 200 && relay.status < 300) html = relay.text;
+      } catch {
+        html = '';
+      }
+    }
+
+    if (html) {
+      const $ = cheerio.load(html);
+      const getDetailField = (label: string): string => {
+        let value = '';
+        $('tr').each((_, tr) => {
+          const k = cleanText($(tr).find('td').eq(0).text()).replace(/:$/, '').toLowerCase();
+          if (k === label.toLowerCase()) {
+            value = cleanText($(tr).find('td').eq(1).text());
+          }
+        });
+        if (!value) {
+          const text = $('body').text().replace(/\s+/g, ' ');
+          const m = text.match(new RegExp(`${label}:\\s*([^\\n]+?)(?:\\s+(?:Datum|Ort|Wo|Preis|Telefon|Email|Webseite|Sonstiges|Bluesky):|$)`, 'i'));
+          if (m) value = cleanText(m[1]);
+        }
+        return value;
+      };
+
+      const wo = getDetailField('Wo');
+      const ort = getDetailField('Ort');
+      const preis = getDetailField('Preis');
+      const sonstiges = getDetailField('Sonstiges');
+      const website = getDetailField('Webseite');
+
+      if (wo && (!ev.venue || ev.venue === ev.address)) updates.venue = wo;
+      if (ort && ort.length > (ev.address?.length || 0)) updates.address = ort;
+      if (preis) {
+        const parsed = extractPriceFromText(preis) || preis;
+        if (!isPlaceholderPrice(parsed)) updates.price = parsed;
+      }
+      if (sonstiges && isPlaceholderPrice(updates.price || ev.price)) {
+        const parsedFromDesc = extractPriceFromText(sonstiges);
+        if (parsedFromDesc) updates.price = parsedFromDesc;
+      }
+      if (sonstiges && (!ev.description || ev.description.length < sonstiges.length)) {
+        updates.description = sonstiges;
+      }
+
+      // If Knox itself has no price, try the club's linked event website as a bonus
+      if (isPlaceholderPrice(updates.price || ev.price) && website && /^https?:\/\//i.test(website)) {
+        const webPrice = await fetchCachedHtmlPrice(website, 6000);
+        if (webPrice) updates.price = webPrice;
+      }
+    }
+    return updates;
+  }
+
+  // Generic HTML/Schema.org price extraction for other concert/ticket links
+  if (isPlaceholderPrice(ev.price)) {
+    const htmlPrice = await fetchCachedHtmlPrice(ev.sourceUrl, 7000);
+    if (htmlPrice) {
+      updates.price = htmlPrice;
+    }
+  }
+
+  return updates;
+}
+
 // Helper to sanitize text & decode common HTML entities (including German umlauts)
 function cleanText(text?: string | null): string {
   if (!text) return '';
@@ -318,7 +594,7 @@ function parseKnoxHtmlTable(html: string, minDateIso: string): ConcertEvent[] {
         city,
         address: ortRaw,
         genres,
-        price: 'Siehe Details (Knox)',
+        price: extractPriceFromText(fullText) || 'Siehe Details (Knox)',
         sourceId: 'knox',
         sourceName: 'Knox Punk/Hardcore DB',
         sourceUrl,
@@ -656,7 +932,7 @@ export async function scrapeRadarSquat(): Promise<ConcertEvent[]> {
         city,
         address: offlineTitle,
         genres,
-        price: cleanText(item.price) || 'Soli / Spende',
+        price: cleanText(item.price) || extractPriceFromText(`${title} ${bodyVal}`) || 'Soli / Spende',
         sourceId: 'radar_squat',
         sourceName: 'Radar Squat DIY',
         sourceUrl: item.url || (item.link?.[0]?.url) || 'https://radar.squat.net',
@@ -1051,7 +1327,6 @@ export async function scrapeTixForGigs(): Promise<ConcertEvent[]> {
       if (item.beginsAt) {
         dateIso = item.beginsAt.split('T')[0];
       } else {
-        // Look for year or upcoming date default
         const d = new Date();
         d.setDate(d.getDate() + 14);
         dateIso = d.toISOString().split('T')[0];
@@ -1062,6 +1337,7 @@ export async function scrapeTixForGigs(): Promise<ConcertEvent[]> {
       const bands = parseBands(title);
       const desc = cleanText(item.description);
       const genres = detectGenres(`${title} ${desc} Punk Rock`);
+      const textPrice = extractPriceFromText(`${title} ${desc}`);
 
       events.push({
         id: `tixforgigs-${item.eventId || Math.abs(hashString(title + (item.linkUrl || '')))}`,
@@ -1073,7 +1349,7 @@ export async function scrapeTixForGigs(): Promise<ConcertEvent[]> {
         city,
         address: `${venue}, ${city}`,
         genres,
-        price: 'Tickets auf TixForGigs',
+        price: textPrice || 'Tickets auf TixForGigs',
         sourceId: 'tixforgigs',
         sourceName: 'TixForGigs',
         sourceUrl: item.linkUrl || 'https://www.tixforgigs.com/',
@@ -1085,6 +1361,19 @@ export async function scrapeTixForGigs(): Promise<ConcertEvent[]> {
     } catch {
       // skip
     }
+  }
+
+  // Enrich /Event/ pages in small parallel batches to pull exact Schema.org prices
+  const toEnrich = events.filter(ev => isPlaceholderPrice(ev.price) && /\/event\//i.test(ev.sourceUrl)).slice(0, 30);
+  const batchSize = 6;
+  for (let i = 0; i < toEnrich.length; i += batchSize) {
+    const chunk = toEnrich.slice(i, i + batchSize);
+    await Promise.all(
+      chunk.map(async ev => {
+        const realPrice = await fetchCachedHtmlPrice(ev.sourceUrl, 6000);
+        if (realPrice) ev.price = realPrice;
+      })
+    );
   }
 
   return events;
@@ -1329,8 +1618,23 @@ export async function scrapeSO36(): Promise<ConcertEvent[]> {
       const bands = parseBands(bandSeed);
       const genres = detectGenres(`${title} ${subtitle} ${supertitle} Punk`, tagNames);
 
-      const rawPrice = cleanText(item.best_price || item.max_price);
-      const price = rawPrice || 'VVK via SO36';
+      const soldOutText = `${item.sold_out_status || ''} ${item.sold_out_status_text || ''}`;
+      const status: ConcertEvent['status'] = /sold|ausverkauft/i.test(soldOutText) ? 'sold_out' : 'confirmed';
+
+      const bestRaw = cleanText(item.best_price);
+      const maxRaw = cleanText(item.max_price);
+      const bestNum = parseEuroNumber(bestRaw);
+      const maxNum = parseEuroNumber(maxRaw);
+      let price = 'VVK via SO36';
+      if (bestNum && bestNum > 0) {
+        price = formatEuroAmount(bestNum);
+      } else if (maxNum && maxNum > 0) {
+        price = `ab ${formatEuroAmount(maxNum)}`;
+      } else if (status === 'sold_out') {
+        price = 'Ausverkauft';
+      } else {
+        price = 'Eintritt frei / Soli';
+      }
       const rawImg = item.image?.large?.url || item.image?.url || item.hero_image?.url;
       const flyerUrl = rawImg ? (rawImg.startsWith('http') ? rawImg : `https://www.so36.com${rawImg}`) : undefined;
       const sourceUrl = item.url
@@ -1338,9 +1642,6 @@ export async function scrapeSO36(): Promise<ConcertEvent[]> {
           ? item.url
           : `https://www.so36.com${item.url}`
         : 'https://www.so36.com/tickets';
-
-      const soldOutText = `${item.sold_out_status || ''} ${item.sold_out_status_text || ''}`;
-      const status: ConcertEvent['status'] = /sold|ausverkauft/i.test(soldOutText) ? 'sold_out' : 'confirmed';
 
       events.push({
         id: `so36-${item.id || Math.abs(hashString(title + dateIso))}`,
@@ -1592,6 +1893,19 @@ export async function scrapeAstra(): Promise<ConcertEvent[]> {
     }
   });
 
+  // Fetch exact VVK / AK prices from Astra detail pages in parallel batches (cached in memory)
+  const batchSize = 6;
+  for (let i = 0; i < events.length; i += batchSize) {
+    const chunk = events.slice(i, i + batchSize);
+    await Promise.all(
+      chunk.map(async ev => {
+        if (!ev.sourceUrl.includes('/events/')) return;
+        const realPrice = await fetchCachedHtmlPrice(ev.sourceUrl, 6000);
+        if (realPrice) ev.price = realPrice;
+      })
+    );
+  }
+
   return events;
 }
 
@@ -1674,7 +1988,7 @@ export async function scrapePunkrockKonzerte(): Promise<ConcertEvent[]> {
         city,
         address: `${venue}, ${city}`,
         genres,
-        price: 'VVK / AK',
+        price: extractPriceFromText(title) || 'VVK / AK',
         sourceId: 'punkrock_konzerte',
         sourceName: 'Punkrock-Konzerte.de',
         sourceUrl: sourceUrl.startsWith('http') ? sourceUrl : `https://${sourceUrl}`,
@@ -1797,7 +2111,7 @@ export async function scrapePunkstelle(): Promise<ConcertEvent[]> {
         city,
         address: [street, rawCity].filter(Boolean).join(', '),
         genres,
-        price: 'VVK / AK',
+        price: extractPriceFromText(bodyRaw) || 'VVK / AK',
         sourceId: 'punkstelle',
         sourceName: 'Punkstelle (Köln/Bonn)',
         sourceUrl,

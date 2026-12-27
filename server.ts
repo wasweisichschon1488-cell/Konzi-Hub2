@@ -21,6 +21,8 @@ import {
   scrapeAstra,
   scrapePunkrockKonzerte,
   scrapePunkstelle,
+  enrichConcertDetails,
+  isPlaceholderPrice,
   detectGenres,
   parseBands,
 } from './src/server/scrapers';
@@ -237,19 +239,18 @@ async function runFullScan(): Promise<ScanResult> {
             if (ev.sourceId === 'knox') prevKnoxById.set(ev.id, ev);
           }
           eventsFromSource = freshKnox.map(ev => {
-            if (ev.price === 'Siehe Details (Knox)') {
-              const prev = prevKnoxById.get(ev.id);
-              if (prev && prev.venue && prev.venue !== prev.address) {
-                return {
-                  ...ev,
-                  venue: prev.venue,
-                  price: prev.price || ev.price,
-                  time: prev.time || ev.time,
-                  description: prev.description || ev.description,
-                };
-              }
+            const prev = prevKnoxById.get(ev.id);
+            if (!prev) return ev;
+            const merged = { ...ev };
+            if (isPlaceholderPrice(merged.price) && !isPlaceholderPrice(prev.price)) {
+              merged.price = prev.price;
             }
-            return ev;
+            if (prev.venue && prev.venue !== prev.address && merged.venue === merged.address) {
+              merged.venue = prev.venue;
+              merged.time = prev.time || merged.time;
+              merged.description = prev.description || merged.description;
+            }
+            return merged;
           });
         } else if (source.id === 'stressfaktor') {
           eventsFromSource = await scrapeStressfaktor();
@@ -349,11 +350,81 @@ async function runFullScan(): Promise<ScanResult> {
   return scanResult;
 }
 
+let isBackgroundEnriching = false;
+
+function getBerlinTodayIso(): string {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Berlin',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+  } catch {
+    return new Date().toISOString().split('T')[0];
+  }
+}
+
+function applyEventUpdates(target: ConcertEvent, updates: Partial<ConcertEvent>): ConcertEvent {
+  if (updates.price && !isPlaceholderPrice(updates.price)) {
+    target.price = updates.price;
+  }
+  if (updates.venue && updates.venue.trim()) {
+    target.venue = updates.venue.trim();
+  }
+  if (updates.address && updates.address.trim()) {
+    target.address = updates.address.trim();
+  }
+  if (updates.description && updates.description.trim()) {
+    target.description = updates.description.trim();
+  }
+  return target;
+}
+
+async function enrichTodayBerlinEvents(): Promise<void> {
+  if (isBackgroundEnriching) return;
+  isBackgroundEnriching = true;
+  try {
+    const todayIso = getBerlinTodayIso();
+    const candidates = cachedEvents
+      .filter(ev => {
+        if (ev.date !== todayIso) return false;
+        const isBerlin =
+          (ev.city || '').toLowerCase().includes('berlin') ||
+          (ev.address || '').toLowerCase().includes('berlin');
+        if (!isBerlin) return false;
+        return isPlaceholderPrice(ev.price) || (ev.sourceId === 'knox' && ev.venue === ev.address);
+      })
+      .slice(0, 15);
+
+    const batchSize = 3;
+    for (let i = 0; i < candidates.length; i += batchSize) {
+      const batch = candidates.slice(i, i + batchSize);
+      await Promise.allSettled(
+        batch.map(async ev => {
+          try {
+            const updates = await enrichConcertDetails(ev);
+            if (Object.keys(updates).length > 0) {
+              const live = cachedEvents.find(item => item.id === ev.id);
+              if (live) applyEventUpdates(live, updates);
+            }
+          } catch {
+            // Non-blocking best-effort enrichment
+          }
+        })
+      );
+    }
+  } finally {
+    isBackgroundEnriching = false;
+  }
+}
+
 // Automatically trigger initial scan on startup
 setTimeout(() => {
   runFullScan()
     .then(res => {
       console.log(`[Konzi-Hub Engine] Initialer Scan beendet: ${res.totalEvents} Konzerte geladen.`);
+      void enrichTodayBerlinEvents();
     })
     .catch(e => {
       console.warn('[Konzi-Hub Engine] Fehler beim Initial-Scan:', e.message);
@@ -435,6 +506,7 @@ app.post('/api/sources/custom', async (req, res) => {
 app.post('/api/scan', async (req, res) => {
   try {
     const result = await runFullScan();
+    void enrichTodayBerlinEvents();
     res.json(result);
   } catch (err: any) {
     res.status(400).json({ error: err.message });
@@ -481,6 +553,37 @@ app.get('/api/events', (req, res) => {
     total: list.length,
     events: list,
   });
+});
+
+// 6b. Enrich single event details (real price & Knox club name) on demand
+app.get('/api/events/:id/enrich', async (req, res) => {
+  const { id } = req.params;
+  if (!id || id.length > 200) {
+    return res.status(400).json({ error: 'Ungültige Event-ID' });
+  }
+
+  const ev = cachedEvents.find(item => item.id === id);
+  if (!ev) {
+    return res.status(404).json({ error: 'Konzert nicht gefunden' });
+  }
+
+  const needsPrice = isPlaceholderPrice(ev.price);
+  const needsKnoxVenue = ev.sourceId === 'knox' && ev.venue === ev.address;
+
+  if (!needsPrice && !needsKnoxVenue) {
+    return res.json({ event: ev, enriched: false });
+  }
+
+  try {
+    const updates = await enrichConcertDetails(ev);
+    const hasUpdates = Object.keys(updates).length > 0;
+    if (hasUpdates) {
+      applyEventUpdates(ev, updates);
+    }
+    return res.json({ event: ev, enriched: hasUpdates });
+  } catch {
+    return res.json({ event: ev, enriched: false });
+  }
 });
 
 // 7. Check Notification Rules against newly discovered events

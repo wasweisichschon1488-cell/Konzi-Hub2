@@ -25,6 +25,16 @@ interface EventModalProps {
   onClose: () => void;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  onEventUpdated?: (updated: ConcertEvent) => void;
+}
+
+function needsClientEnrichment(ev: ConcertEvent): boolean {
+  const p = (ev.price || '').trim();
+  const isFree = /eintritt\s*frei|kostenlos|spende|hutkasse/i.test(p);
+  const hasRealNumber = /\d/.test(p) && !/^0([.,]0+)?\s*€?$/.test(p);
+  const needsPrice = !hasRealNumber && !isFree;
+  const needsKnoxVenue = ev.sourceId === 'knox' && ev.venue === ev.address;
+  return needsPrice || needsKnoxVenue;
 }
 
 export const EventModal: React.FC<EventModalProps> = ({
@@ -32,14 +42,46 @@ export const EventModal: React.FC<EventModalProps> = ({
   onClose,
   isFavorite,
   onToggleFavorite,
+  onEventUpdated,
 }) => {
   const [copied, setCopied] = useState(false);
   const [showCustomSearch, setShowCustomSearch] = useState(false);
   const [customBandQuery, setCustomBandQuery] = useState('');
+  const [isEnriching, setIsEnriching] = useState(false);
 
   useEffect(() => {
     setShowCustomSearch(false);
     setCustomBandQuery('');
+  }, [event?.id]);
+
+  useEffect(() => {
+    if (!event || !needsClientEnrichment(event)) {
+      setIsEnriching(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    let cancelled = false;
+    setIsEnriching(true);
+
+    fetch(`/api/events/${encodeURIComponent(event.id)}/enrich`, { signal: controller.signal })
+      .then(res => (res.ok && (res.headers.get('content-type') || '').includes('application/json') ? res.json() : null))
+      .then(data => {
+        if (!cancelled && data?.enriched && data?.event && onEventUpdated) {
+          onEventUpdated(data.event as ConcertEvent);
+        }
+      })
+      .catch(() => {
+        // Silent fallback to original concert details
+      })
+      .finally(() => {
+        if (!cancelled) setIsEnriching(false);
+      });
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
   }, [event?.id]);
 
   if (!event) return null;
@@ -149,7 +191,12 @@ export const EventModal: React.FC<EventModalProps> = ({
               <Ticket className="kh-accent-text w-4 h-4 text-[#FF9000] shrink-0" />
               <div>
                 <span className="kh-text-muted text-neutral-500 block text-[10px] uppercase font-mono">Eintritt / Soli</span>
-                <span className="kh-text-primary text-white font-medium">{event.price}</span>
+                <span className="kh-text-primary text-white font-medium">
+                  {event.price}
+                  {isEnriching && (
+                    <span className="kh-text-muted ml-1.5 text-[10px] font-mono text-neutral-400">(suche Preis...)</span>
+                  )}
+                </span>
               </div>
             </div>
           </div>
