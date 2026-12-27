@@ -76,9 +76,9 @@ export default function App() {
   const [excludedVenues, setExcludedVenues] = useState<string[]>([]);
   const [selectedGenre, setSelectedGenre] = useState('Alle');
   const [excludedSources, setExcludedSources] = useState<string[]>([]);
-  const [dateFilter, setDateFilter] = useState<DateFilterType>('all');
+  const [dateFilter, setDateFilter] = useState<DateFilterType>('today');
   const [customDate, setCustomDate] = useState('');
-  const [selectedCity, setSelectedCity] = useState<string>(() => getUserSettings().cityFilterDefault || 'Berlin');
+  const [selectedCity, setSelectedCity] = useState<string>('Berlin');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [sortBy, setSortBy] = useState<'date-asc' | 'date-desc' | 'newest'>('date-asc');
   const [visibleLimit, setVisibleLimit] = useState<number>(120);
@@ -115,9 +115,6 @@ export default function App() {
     setNotificationRules(getNotificationRules());
     const settings = getUserSettings();
     setSoundEnabled(settings.soundEnabled);
-    if (settings.cityFilterDefault) {
-      setSelectedCity(settings.cityFilterDefault);
-    }
 
     // Fetch Initial Data (Node.js API or static snapshot fallback)
     const loadData = async () => {
