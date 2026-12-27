@@ -68,3 +68,915 @@ body {
 .animate-mohawk-pulse {
   animation: mohawk-pulse 1.6s ease-in-out infinite;
 }
+
+@keyframes kawaii-bounce {
+  0%, 100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-2.5px) rotate(3deg);
+  }
+}
+
+/* Default Konzi-Hub Theme Switcher styling */
+.kh-theme-cycle-btn {
+  background-color: #1b1b1b;
+  color: #ffffff;
+  border: 1px solid rgba(255, 144, 0, 0.65);
+  border-radius: 0.5rem;
+  box-shadow: 0 0 10px rgba(255, 144, 0, 0.2);
+}
+.kh-theme-cycle-btn:hover {
+  background-color: #262626;
+  border-color: #ff9000;
+  color: #ff9000;
+}
+.kh-theme-opt {
+  background-color: #141414;
+  color: #b5b5b5;
+  border: 1px solid #2e2e2e;
+  border-radius: 0.375rem;
+}
+.kh-theme-opt:hover {
+  color: #ffffff;
+  border-color: #555555;
+}
+.kh-theme-opt-active {
+  background-color: #ff9000;
+  color: #000000;
+  border: 1px solid #ff9000;
+  border-radius: 0.375rem;
+  font-weight: 700;
+}
+
+/* Decorative Win98 titlebar hidden outside win98 theme */
+.kh-win-titlebar {
+  display: none;
+}
+
+/* Decorative Hello Kitty bow hidden outside hellokitty theme */
+.kh-kitty-accent {
+  display: none;
+}
+
+.kh-flyer-fade {
+  background: linear-gradient(to top, #151515, rgba(0, 0, 0, 0.4), transparent);
+}
+.kh-danger-text {
+  color: #fb7185;
+}
+.kh-error-box {
+  background-color: rgba(76, 5, 25, 0.4);
+  border: 1px solid #9f1239;
+  color: #fda4af;
+}
+
+/* =====================================================================
+   WINDOWS 98 DESKTOP THEME
+   Authentic teal desktop (#008080), classic #C0C0C0 beveled 3D windows,
+   #000080->#1084d0 titlebars, crisp 0px corners, Tahoma typography
+   ===================================================================== */
+
+[data-theme="win98"] {
+  --font-display: "Tahoma", "MS Sans Serif", "Segoe UI", Arial, sans-serif;
+  --font-sans: "Tahoma", "MS Sans Serif", "Segoe UI", Arial, sans-serif;
+  --font-mono: "Courier New", "JetBrains Mono", monospace;
+}
+
+[data-theme="win98"] body {
+  background-color: #008080;
+  color: #000000;
+  font-family: "Tahoma", "MS Sans Serif", "Segoe UI", Arial, sans-serif;
+}
+
+[data-theme="win98"] .kh-app {
+  background-color: #008080;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: #000000;
+}
+
+[data-theme="win98"] .kh-header {
+  background-color: #c0c0c0;
+  backdrop-filter: none;
+  border-bottom: 2px solid #808080;
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #000000;
+}
+
+[data-theme="win98"] .kh-header-mobile {
+  background-color: #c0c0c0;
+  border-top: 1px solid #808080;
+}
+
+[data-theme="win98"] .kh-brand-title {
+  color: #000000;
+}
+
+[data-theme="win98"] .kh-brand-badge {
+  background-color: #000080;
+  color: #ffffff;
+  border-radius: 0px;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #000000;
+}
+
+[data-theme="win98"] .kh-nav-link {
+  color: #000000;
+  border-bottom: 2px solid transparent;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0px;
+}
+[data-theme="win98"] .kh-nav-link:hover {
+  background-color: #d4d0c8;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080;
+  color: #000080;
+}
+[data-theme="win98"] .kh-nav-link-active {
+  background-color: #dfdfdf;
+  color: #000080;
+  font-weight: 700;
+  border-radius: 0px;
+  border-bottom: 2px solid #000080;
+  box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #ffffff;
+}
+
+[data-theme="win98"] .kh-win-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 3px 6px;
+  background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+  user-select: none;
+}
+
+[data-theme="win98"] .kh-win-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+[data-theme="win98"] .kh-win-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 13px;
+  background: #c0c0c0;
+  color: #000000;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #404040;
+}
+
+[data-theme="win98"] .kh-page-banner {
+  background-color: #c0c0c0;
+  border: 1px solid #000000;
+  padding: 0;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080, 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="win98"] .kh-page-banner-body {
+  padding: 12px 16px;
+}
+
+[data-theme="win98"] .kh-panel {
+  background-color: #c0c0c0;
+  color: #000000;
+  border: 1px solid #000000;
+  border-radius: 0px;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080, 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="win98"] .kh-panel-header {
+  background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+  color: #ffffff;
+  border-radius: 0px;
+}
+[data-theme="win98"] .kh-panel-header:hover {
+  background: linear-gradient(90deg, #0000a0 0%, #1890e0 100%);
+}
+[data-theme="win98"] .kh-panel-header * {
+  color: #ffffff;
+}
+
+[data-theme="win98"] .kh-panel-body {
+  background-color: #c0c0c0;
+  color: #000000;
+  border-top: 1px solid #808080;
+}
+
+[data-theme="win98"] .kh-subpanel {
+  background-color: #d4d0c8;
+  color: #000000;
+  border: 1px solid #808080;
+  border-radius: 0px;
+  box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #ffffff;
+}
+
+[data-theme="win98"] .kh-calendar-box {
+  background-color: #ffffff;
+  color: #000000;
+  border: 2px solid #808080;
+  border-radius: 0px;
+  box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #dfdfdf, 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="win98"] .kh-card {
+  background-color: #c0c0c0;
+  color: #000000;
+  border: 1px solid #000000;
+  border-radius: 0px;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080, 3px 3px 0 rgba(0, 0, 0, 0.38);
+}
+[data-theme="win98"] .kh-card:hover {
+  background-color: #d4d0c8;
+  border-color: #000080;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #404040, 4px 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="win98"] .kh-card-divider {
+  border-color: #808080;
+}
+
+[data-theme="win98"] .kh-date-box {
+  background-color: #ffffff;
+  color: #000000;
+  border: 1px solid #808080;
+  border-radius: 0px;
+  box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #dfdfdf;
+}
+[data-theme="win98"] .kh-date-box-dow {
+  color: #000080;
+}
+[data-theme="win98"] .kh-date-box-day {
+  color: #000000;
+}
+[data-theme="win98"] .kh-date-box-mon {
+  color: #404040;
+}
+
+[data-theme="win98"] .kh-text-primary {
+  color: #000000;
+}
+[data-theme="win98"] .kh-text-secondary {
+  color: #222222;
+}
+[data-theme="win98"] .kh-text-muted {
+  color: #444444;
+}
+[data-theme="win98"] .kh-accent-text {
+  color: #000080;
+}
+
+[data-theme="win98"] .kh-input {
+  background-color: #ffffff;
+  color: #000000;
+  border: 1px solid #808080;
+  border-radius: 0px;
+  box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #dfdfdf;
+}
+[data-theme="win98"] .kh-input::placeholder {
+  color: #666666;
+}
+[data-theme="win98"] .kh-input:focus {
+  outline: 1px dotted #000000;
+  border-color: #000080;
+}
+[data-theme="win98"] .kh-input option {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+[data-theme="win98"] .kh-select-wrap {
+  background-color: #ffffff;
+  color: #000000;
+  border: 1px solid #808080;
+  border-radius: 0px;
+  box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #dfdfdf;
+}
+[data-theme="win98"] .kh-select-wrap select {
+  color: #000000;
+}
+[data-theme="win98"] .kh-select-wrap option {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+[data-theme="win98"] .kh-btn-primary {
+  background-color: #000080;
+  color: #ffffff;
+  border: 1px solid #000000;
+  border-radius: 0px;
+  box-shadow: inset 1px 1px 0 #4060d0, inset -1px -1px 0 #000040;
+}
+[data-theme="win98"] .kh-btn-primary:hover {
+  background-color: #1084d0;
+  color: #ffffff;
+}
+[data-theme="win98"] .kh-btn-primary:active {
+  box-shadow: inset 1px 1px 0 #000040, inset -1px -1px 0 #4060d0;
+}
+
+[data-theme="win98"] .kh-btn-secondary {
+  background-color: #c0c0c0;
+  color: #000000;
+  border: 1px solid #000000;
+  border-radius: 0px;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080;
+}
+[data-theme="win98"] .kh-btn-secondary:hover {
+  background-color: #d4d0c8;
+  color: #000080;
+}
+[data-theme="win98"] .kh-btn-secondary:active {
+  box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #ffffff;
+}
+
+[data-theme="win98"] .kh-btn-toggle-off {
+  background-color: #dfdfdf;
+  color: #666666;
+  border: 1px dashed #808080;
+  border-radius: 0px;
+  text-decoration: line-through;
+  box-shadow: none;
+}
+
+[data-theme="win98"] .kh-btn-toggle-on {
+  background-color: #ffffff;
+  color: #000080;
+  border: 1px solid #000080;
+  border-radius: 0px;
+  box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080;
+}
+[data-theme="win98"] .kh-btn-toggle-on:hover {
+  background-color: #e6f0ff;
+}
+
+[data-theme="win98"] .kh-btn-icon {
+  background-color: #c0c0c0;
+  color: #000000;
+  border: 1px solid #000000;
+  border-radius: 0px;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080;
+}
+[data-theme="win98"] .kh-btn-icon:hover {
+  background-color: #d4d0c8;
+  color: #000080;
+}
+[data-theme="win98"] .kh-btn-icon-active {
+  background-color: #000080;
+  color: #ffffff;
+  border: 1px solid #000000;
+  border-radius: 0px;
+  box-shadow: inset 1px 1px 0 #4060d0, inset -1px -1px 0 #000040;
+}
+
+[data-theme="win98"] .kh-banner {
+  background-color: #c0c0c0;
+  color: #000000;
+  border-top: 2px solid #ffffff;
+  box-shadow: 0 -1px 0 #808080;
+}
+
+[data-theme="win98"] .kh-footer {
+  background-color: #c0c0c0;
+  color: #000000;
+  border-top: 2px solid #ffffff;
+  box-shadow: inset 0 1px 0 #dfdfdf, 0 -1px 0 #808080;
+}
+
+[data-theme="win98"] .kh-modal-overlay {
+  background-color: rgba(0, 64, 64, 0.72);
+  backdrop-filter: none;
+}
+
+[data-theme="win98"] .kh-modal {
+  background-color: #c0c0c0;
+  color: #000000;
+  border: 2px solid #000000;
+  border-radius: 0px;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080, 6px 6px 0 rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="win98"] .kh-modal-header {
+  background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+  color: #ffffff;
+  border-bottom: 1px solid #000000;
+}
+[data-theme="win98"] .kh-modal-header h2,
+[data-theme="win98"] .kh-modal-header h3,
+[data-theme="win98"] .kh-modal-header p,
+[data-theme="win98"] .kh-modal-header span {
+  color: #ffffff;
+}
+[data-theme="win98"] .kh-modal-icon-badge {
+  background-color: #c0c0c0;
+  color: #000080;
+  border: 1px solid #000000;
+  border-radius: 0px;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080;
+}
+
+[data-theme="win98"] .kh-modal-footer {
+  background-color: #c0c0c0;
+  border-top: 1px solid #808080;
+}
+
+[data-theme="win98"] .kh-modal-float-close {
+  display: none;
+}
+
+[data-theme="win98"] .kh-flyer-fade {
+  background: linear-gradient(to top, #c0c0c0, rgba(192, 192, 192, 0.25), transparent);
+}
+[data-theme="win98"] .kh-danger-text {
+  color: #a00000;
+}
+[data-theme="win98"] .kh-error-box {
+  background-color: #fff0f0;
+  border: 1px solid #a00000;
+  color: #800000;
+  border-radius: 0px;
+}
+
+[data-theme="win98"] .kh-band-row {
+  background-color: #ffffff;
+  color: #000000;
+  border: 1px solid #808080;
+  border-radius: 0px;
+  box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #dfdfdf;
+}
+
+[data-theme="win98"] .kh-theme-cycle-btn {
+  background-color: #c0c0c0;
+  color: #000000;
+  border: 1px solid #000000;
+  border-radius: 0px;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080;
+}
+[data-theme="win98"] .kh-theme-cycle-btn:hover {
+  background-color: #d4d0c8;
+  color: #000080;
+}
+[data-theme="win98"] .kh-theme-opt {
+  background-color: #c0c0c0;
+  color: #000000;
+  border: 1px solid #000000;
+  border-radius: 0px;
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #808080;
+}
+[data-theme="win98"] .kh-theme-opt-active {
+  background-color: #000080;
+  color: #ffffff;
+  border: 1px solid #000000;
+  border-radius: 0px;
+  box-shadow: inset 1px 1px 0 #404040, inset -1px -1px 0 #dfdfdf;
+}
+
+[data-theme="win98"] .kh-cal-day {
+  background-color: #ffffff;
+  color: #000000;
+  border: 1px solid #c0c0c0;
+  border-radius: 0px;
+}
+[data-theme="win98"] .kh-cal-day:hover {
+  background-color: #e6f0ff;
+  border-color: #000080;
+}
+[data-theme="win98"] .kh-cal-day-has-events {
+  background-color: #ffffe0;
+  color: #000000;
+  border: 1px solid #000080;
+  font-weight: 700;
+}
+[data-theme="win98"] .kh-cal-day-selected {
+  background-color: #000080;
+  color: #ffffff;
+  border: 1px solid #000000;
+  font-weight: 700;
+}
+[data-theme="win98"] .kh-cal-dot {
+  background-color: #000080;
+  box-shadow: none;
+}
+[data-theme="win98"] .kh-cal-day-selected .kh-cal-dot {
+  background-color: #ffffff;
+}
+
+[data-theme="win98"] .kh-badge-count {
+  background-color: #000080;
+  color: #ffffff;
+  border-radius: 0px;
+}
+
+[data-theme="win98"] .kh-card-hover-title:hover,
+[data-theme="win98"] .group:hover .kh-card-hover-title {
+  color: #000080;
+}
+
+/* =====================================================================
+   HELLO KITTY KAWAII THEME
+   Cute, bright, colorful strawberry pink, cherry bow red, butter yellow,
+   bubblegum polka-dot wallpaper, rounded puffy white cards & Fredoka font
+   ===================================================================== */
+
+[data-theme="hellokitty"] {
+  --font-display: "Fredoka", "Nunito", sans-serif;
+  --font-sans: "Nunito", "Fredoka", sans-serif;
+  --font-mono: "Nunito", monospace;
+}
+
+[data-theme="hellokitty"] body {
+  background-color: #ffd6ec;
+  color: #4a0d2e;
+  font-family: "Nunito", "Fredoka", sans-serif;
+}
+
+[data-theme="hellokitty"] .kh-app {
+  background-color: #ffd6ec;
+  background-image:
+    radial-gradient(circle at 20px 20px, rgba(255, 79, 163, 0.24) 4px, transparent 4.5px),
+    radial-gradient(circle at 60px 60px, rgba(255, 212, 59, 0.35) 3.5px, transparent 4px),
+    radial-gradient(circle at 60px 20px, rgba(92, 225, 230, 0.32) 3px, transparent 3.5px),
+    radial-gradient(circle at 20px 60px, rgba(255, 31, 90, 0.16) 3.5px, transparent 4px);
+  background-size: 80px 80px;
+  color: #4a0d2e;
+}
+
+[data-theme="hellokitty"] .kh-kitty-accent {
+  display: inline-flex;
+  animation: kawaii-bounce 2.2s ease-in-out infinite;
+}
+
+[data-theme="hellokitty"] .kh-header {
+  background: linear-gradient(90deg, #ff70b8 0%, #ff99cc 35%, #ffd9ec 65%, #ff99cc 100%);
+  backdrop-filter: blur(8px);
+  border-bottom: 3px solid #ff1f5a;
+  box-shadow: 0 4px 18px rgba(255, 46, 147, 0.28);
+}
+
+[data-theme="hellokitty"] .kh-header-mobile {
+  background-color: #ffe6f3;
+  border-top: 2px solid #ff85c0;
+}
+
+[data-theme="hellokitty"] .kh-brand-title {
+  color: #4a0d2e;
+}
+
+[data-theme="hellokitty"] .kh-brand-badge {
+  background: linear-gradient(135deg, #ff1f5a 0%, #ff2e93 100%);
+  color: #ffffff;
+  border-radius: 9999px;
+  box-shadow: 0 3px 0 #a30b3b, 0 4px 12px rgba(255, 31, 90, 0.35);
+}
+
+[data-theme="hellokitty"] .kh-nav-link {
+  color: #5c1039;
+  font-weight: 700;
+  border-bottom: 3px solid transparent;
+}
+[data-theme="hellokitty"] .kh-nav-link:hover {
+  color: #d6005d;
+  border-bottom-color: #ff70b8;
+}
+[data-theme="hellokitty"] .kh-nav-link-active {
+  color: #c7004c;
+  font-weight: 800;
+  border-bottom: 3px solid #ff1f5a;
+}
+
+[data-theme="hellokitty"] .kh-page-banner {
+  background: linear-gradient(135deg, #ffffff 0%, #fff0f7 60%, #fff7d6 100%);
+  border: 2.5px solid #ff4fa3;
+  border-radius: 1.5rem;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 5px 0 rgba(255, 79, 163, 0.26), 0 10px 24px rgba(255, 46, 147, 0.16);
+}
+
+[data-theme="hellokitty"] .kh-panel {
+  background-color: #ffffff;
+  color: #4a0d2e;
+  border: 2.5px solid #ff4fa3;
+  border-radius: 1.5rem;
+  box-shadow: 0 5px 0 rgba(255, 79, 163, 0.25), 0 12px 26px rgba(255, 46, 147, 0.16);
+}
+
+[data-theme="hellokitty"] .kh-panel-header {
+  background: linear-gradient(90deg, #ffe5f2 0%, #fff7d6 50%, #e0fbff 100%);
+  color: #4a0d2e;
+}
+[data-theme="hellokitty"] .kh-panel-header:hover {
+  background: linear-gradient(90deg, #ffd4ea 0%, #fff0b8 50%, #c9f8ff 100%);
+}
+
+[data-theme="hellokitty"] .kh-panel-body {
+  background-color: #fffafd;
+  color: #4a0d2e;
+  border-top: 2px dashed #ff99cc;
+}
+
+[data-theme="hellokitty"] .kh-subpanel {
+  background-color: #fff0f7;
+  color: #4a0d2e;
+  border: 2px solid #ff99cc;
+  border-radius: 1rem;
+}
+
+[data-theme="hellokitty"] .kh-calendar-box {
+  background-color: #ffffff;
+  color: #4a0d2e;
+  border: 2.5px solid #ff2e93;
+  border-radius: 1.25rem;
+  box-shadow: 0 6px 0 rgba(255, 46, 147, 0.24), 0 12px 28px rgba(255, 46, 147, 0.2);
+}
+
+[data-theme="hellokitty"] .kh-card {
+  background-color: #ffffff;
+  color: #4a0d2e;
+  border: 2.5px solid #ff74b8;
+  border-radius: 1.5rem;
+  box-shadow: 0 5px 0 rgba(255, 116, 184, 0.28), 0 10px 22px rgba(255, 46, 147, 0.14);
+}
+[data-theme="hellokitty"] .kh-card:hover {
+  background-color: #fff8fc;
+  border-color: #ff1f5a;
+  box-shadow: 0 7px 0 rgba(255, 31, 90, 0.3), 0 14px 30px rgba(255, 46, 147, 0.24);
+  transform: translateY(-2px);
+}
+
+[data-theme="hellokitty"] .kh-card-divider {
+  border-color: #ffc2df;
+  border-style: dashed;
+}
+
+[data-theme="hellokitty"] .kh-date-box {
+  background-color: #fff5fa;
+  color: #4a0d2e;
+  border: 2px solid #ff4fa3;
+  border-radius: 1rem;
+  box-shadow: 0 3px 0 rgba(255, 79, 163, 0.22);
+}
+[data-theme="hellokitty"] .kh-date-box-dow {
+  color: #ff1f5a;
+}
+[data-theme="hellokitty"] .kh-date-box-day {
+  color: #4a0d2e;
+}
+[data-theme="hellokitty"] .kh-date-box-mon {
+  color: #8a2e5c;
+}
+
+[data-theme="hellokitty"] .kh-text-primary {
+  color: #4a0d2e;
+}
+[data-theme="hellokitty"] .kh-text-secondary {
+  color: #6b1a44;
+}
+[data-theme="hellokitty"] .kh-text-muted {
+  color: #8f3d67;
+}
+[data-theme="hellokitty"] .kh-accent-text {
+  color: #d6005d;
+}
+
+[data-theme="hellokitty"] .kh-input {
+  background-color: #ffffff;
+  color: #4a0d2e;
+  border: 2px solid #ff85c0;
+  border-radius: 1rem;
+}
+[data-theme="hellokitty"] .kh-input::placeholder {
+  color: #a85d82;
+}
+[data-theme="hellokitty"] .kh-input:focus {
+  border-color: #ff1f5a;
+  box-shadow: 0 0 0 3px rgba(255, 46, 147, 0.22);
+}
+[data-theme="hellokitty"] .kh-input option {
+  background-color: #fff5fa;
+  color: #4a0d2e;
+}
+
+[data-theme="hellokitty"] .kh-select-wrap {
+  background-color: #ffffff;
+  color: #4a0d2e;
+  border: 2px solid #ff74b8;
+  border-radius: 9999px;
+}
+[data-theme="hellokitty"] .kh-select-wrap select {
+  color: #4a0d2e;
+}
+[data-theme="hellokitty"] .kh-select-wrap option {
+  background-color: #fff5fa;
+  color: #4a0d2e;
+}
+
+[data-theme="hellokitty"] .kh-btn-primary {
+  background: linear-gradient(135deg, #ff1f5a 0%, #ff4fa3 100%);
+  color: #ffffff;
+  border: 2px solid #ff1f5a;
+  border-radius: 9999px;
+  box-shadow: 0 3px 0 #b80d45, 0 4px 12px rgba(255, 31, 90, 0.28);
+}
+[data-theme="hellokitty"] .kh-btn-primary:hover {
+  background: linear-gradient(135deg, #ff3370 0%, #ff6eb5 100%);
+  color: #ffffff;
+}
+
+[data-theme="hellokitty"] .kh-btn-secondary {
+  background-color: #fff0f7;
+  color: #6b1442;
+  border: 2px solid #ff85c0;
+  border-radius: 9999px;
+  box-shadow: 0 2px 0 rgba(255, 133, 192, 0.35);
+}
+[data-theme="hellokitty"] .kh-btn-secondary:hover {
+  background-color: #ffd4ea;
+  border-color: #ff1f5a;
+  color: #4a0d2e;
+}
+
+[data-theme="hellokitty"] .kh-btn-toggle-off {
+  background-color: #fdf2f8;
+  color: #a86c89;
+  border: 2px dashed #e0a8c5;
+  border-radius: 9999px;
+  text-decoration: line-through;
+  box-shadow: none;
+}
+
+[data-theme="hellokitty"] .kh-btn-toggle-on {
+  background: linear-gradient(135deg, #fff5fa 0%, #ffe0f0 100%);
+  color: #5c1039;
+  border: 2px solid #ff4fa3;
+  border-radius: 9999px;
+  box-shadow: 0 2px 0 rgba(255, 79, 163, 0.24);
+}
+[data-theme="hellokitty"] .kh-btn-toggle-on:hover {
+  background: #ffd4ea;
+  border-color: #ff1f5a;
+}
+
+[data-theme="hellokitty"] .kh-btn-icon {
+  background-color: #fff0f7;
+  color: #d6005d;
+  border: 2px solid #ff85c0;
+  border-radius: 9999px;
+  box-shadow: 0 2px 0 rgba(255, 133, 192, 0.3);
+}
+[data-theme="hellokitty"] .kh-btn-icon:hover {
+  background-color: #ffd4ea;
+  border-color: #ff1f5a;
+  color: #ff1f5a;
+}
+[data-theme="hellokitty"] .kh-btn-icon-active {
+  background: linear-gradient(135deg, #ff1f5a 0%, #ff4fa3 100%);
+  color: #ffffff;
+  border: 2px solid #ff1f5a;
+  border-radius: 9999px;
+  box-shadow: 0 2px 0 #b80d45;
+}
+
+[data-theme="hellokitty"] .kh-banner {
+  background: linear-gradient(90deg, #fff0f7 0%, #fff9d6 50%, #e6fcff 100%);
+  color: #4a0d2e;
+  border-top: 2.5px solid #ff74b8;
+}
+
+[data-theme="hellokitty"] .kh-footer {
+  background: linear-gradient(90deg, #ff70b8 0%, #ff99cc 30%, #ffe5f2 60%, #ff99cc 100%);
+  color: #4a0d2e;
+  border-top: 3px solid #ff1f5a;
+}
+
+[data-theme="hellokitty"] .kh-modal-overlay {
+  background-color: rgba(110, 14, 63, 0.52);
+  backdrop-filter: blur(5px);
+}
+
+[data-theme="hellokitty"] .kh-modal {
+  background-color: #fffafd;
+  color: #4a0d2e;
+  border: 3px solid #ff2e93;
+  border-radius: 1.75rem;
+  box-shadow: 0 8px 0 rgba(255, 46, 147, 0.3), 0 20px 44px rgba(110, 14, 63, 0.3);
+}
+
+[data-theme="hellokitty"] .kh-modal-header {
+  background: linear-gradient(90deg, #ffe0f0 0%, #fff5cc 55%, #dffbff 100%);
+  color: #4a0d2e;
+  border-bottom: 2px dashed #ff85c0;
+}
+[data-theme="hellokitty"] .kh-modal-icon-badge {
+  background: linear-gradient(135deg, #ff1f5a 0%, #ff4fa3 100%);
+  color: #ffffff;
+  border: 2px solid #ff1f5a;
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 0 #b80d45;
+}
+
+[data-theme="hellokitty"] .kh-modal-footer {
+  background-color: #fff0f7;
+  border-top: 2px dashed #ff85c0;
+}
+
+[data-theme="hellokitty"] .kh-flyer-fade {
+  background: linear-gradient(to top, #fffafd, rgba(255, 214, 236, 0.3), transparent);
+}
+[data-theme="hellokitty"] .kh-danger-text {
+  color: #c90035;
+}
+[data-theme="hellokitty"] .kh-error-box {
+  background-color: #ffe3e8;
+  border: 2px solid #ff1f5a;
+  color: #8f0029;
+  border-radius: 1rem;
+}
+
+[data-theme="hellokitty"] .kh-band-row {
+  background-color: #ffffff;
+  color: #4a0d2e;
+  border: 2px solid #ff99cc;
+  border-radius: 1rem;
+}
+
+[data-theme="hellokitty"] .kh-theme-cycle-btn {
+  background: linear-gradient(135deg, #ffd43b 0%, #ffe066 100%);
+  color: #4a0d2e;
+  border: 2px solid #ff1f5a;
+  border-radius: 9999px;
+  box-shadow: 0 3px 0 #d6005d;
+}
+[data-theme="hellokitty"] .kh-theme-cycle-btn:hover {
+  background: linear-gradient(135deg, #ffe066 0%, #fff3b0 100%);
+}
+[data-theme="hellokitty"] .kh-theme-opt {
+  background-color: #ffffff;
+  color: #6b1442;
+  border: 2px solid #ff74b8;
+  border-radius: 9999px;
+}
+[data-theme="hellokitty"] .kh-theme-opt:hover {
+  background-color: #ffe5f2;
+  border-color: #ff1f5a;
+}
+[data-theme="hellokitty"] .kh-theme-opt-active {
+  background: linear-gradient(135deg, #ff1f5a 0%, #ff4fa3 100%);
+  color: #ffffff;
+  border: 2px solid #ff1f5a;
+  border-radius: 9999px;
+  box-shadow: 0 2px 0 #b80d45;
+}
+
+[data-theme="hellokitty"] .kh-cal-day {
+  background-color: #fff8fc;
+  color: #8f3d67;
+  border: 1.5px solid #ffd1e6;
+  border-radius: 0.75rem;
+}
+[data-theme="hellokitty"] .kh-cal-day:hover {
+  background-color: #ffe0f0;
+  border-color: #ff4fa3;
+  color: #4a0d2e;
+}
+[data-theme="hellokitty"] .kh-cal-day-has-events {
+  background-color: #fff3bf;
+  color: #4a0d2e;
+  border: 2px solid #ff4fa3;
+  font-weight: 800;
+}
+[data-theme="hellokitty"] .kh-cal-day-selected {
+  background: linear-gradient(135deg, #ff1f5a 0%, #ff4fa3 100%);
+  color: #ffffff;
+  border: 2px solid #ff1f5a;
+  font-weight: 800;
+}
+[data-theme="hellokitty"] .kh-cal-dot {
+  background-color: #ff1f5a;
+  box-shadow: 0 0 6px rgba(255, 31, 90, 0.65);
+}
+[data-theme="hellokitty"] .kh-cal-day-selected .kh-cal-dot {
+  background-color: #ffd43b;
+}
+
+[data-theme="hellokitty"] .kh-badge-count {
+  background-color: #ffd43b;
+  color: #4a0d2e;
+  border: 1.5px solid #ff1f5a;
+  border-radius: 9999px;
+}
+
+[data-theme="hellokitty"] .kh-card-hover-title:hover,
+[data-theme="hellokitty"] .group:hover .kh-card-hover-title {
+  color: #d6005d;
+}

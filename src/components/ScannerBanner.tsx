@@ -33,7 +33,7 @@ export const ScannerBanner: React.FC<ScannerBannerProps> = ({
   return (
     <section
       aria-label="Konzertquellen Status"
-      className="bg-[#111111] border-t border-[#262626] px-4 sm:px-6 lg:px-8 py-3 mt-6"
+      className="kh-banner bg-[#111111] border-t border-[#262626] px-4 sm:px-6 lg:px-8 py-3 mt-6"
     >
       <div className="max-w-7xl mx-auto">
         {/* Compact Collapsible Bar */}
@@ -53,29 +53,28 @@ export const ScannerBanner: React.FC<ScannerBannerProps> = ({
           {/* Left Side: Summary & Status */}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#FF9000] animate-pulse" />
-              <span className="font-semibold text-white">
+              <span className="kh-text-primary font-semibold text-white">
                 {totalEvents.toLocaleString('de-DE')} Termine gebündelt
               </span>
             </div>
 
-            <span className="text-neutral-600 hidden sm:inline" aria-hidden="true">·</span>
+            <span className="kh-text-muted text-neutral-600 hidden sm:inline" aria-hidden="true">·</span>
 
-            <div className="flex items-center gap-1.5 text-neutral-400 font-mono">
-              <Clock className="w-3.5 h-3.5 text-neutral-500" />
+            <div className="kh-text-muted flex items-center gap-1.5 text-neutral-400 font-mono">
+              <Clock className="w-3.5 h-3.5 opacity-70" />
               <span>Letzter Scan: {timeFormatted}</span>
             </div>
 
-            <span className="text-neutral-600 hidden sm:inline" aria-hidden="true">·</span>
+            <span className="kh-text-muted text-neutral-600 hidden sm:inline" aria-hidden="true">·</span>
 
-            <span className="text-neutral-300 font-mono">
+            <span className="kh-text-secondary text-neutral-300 font-mono">
               {onlineCount}/{activeSources.length} Quellen online
             </span>
 
             {lastScan && lastScan.newEventsCount > 0 && (
               <>
-                <span className="text-neutral-600 hidden sm:inline" aria-hidden="true">·</span>
-                <div className="flex items-center gap-1 text-[#FF9000] font-semibold">
+                <span className="kh-text-muted text-neutral-600 hidden sm:inline" aria-hidden="true">·</span>
+                <div className="kh-accent-text flex items-center gap-1 text-[#FF9000] font-semibold">
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>{lastScan.newEventsCount} neue Konzerte entdeckt!</span>
                 </div>
@@ -91,7 +90,7 @@ export const ScannerBanner: React.FC<ScannerBannerProps> = ({
                 e.stopPropagation();
                 onOpenSourcesModal();
               }}
-              className="flex items-center gap-1 text-xs text-neutral-300 hover:text-[#FF9000] px-2.5 py-1 rounded border border-dashed border-[#383838] hover:border-[#FF9000]/60 transition-colors cursor-pointer"
+              className="kh-btn-secondary flex items-center gap-1 text-xs text-neutral-300 hover:text-[#FF9000] px-2.5 py-1 rounded border border-dashed border-[#383838] hover:border-[#FF9000]/60 transition-colors cursor-pointer"
             >
               <Globe className="w-3 h-3" />
               <span>Quellen verwalten</span>
@@ -103,7 +102,7 @@ export const ScannerBanner: React.FC<ScannerBannerProps> = ({
                 e.stopPropagation();
                 setIsExpanded(prev => !prev);
               }}
-              className="flex items-center gap-1 text-xs font-semibold text-neutral-200 group-hover:text-[#FF9000] bg-[#1b1b1b] border border-[#2e2e2e] px-2.5 py-1 rounded transition-colors cursor-pointer"
+              className="kh-btn-secondary flex items-center gap-1 text-xs font-semibold text-neutral-200 group-hover:text-[#FF9000] bg-[#1b1b1b] border border-[#2e2e2e] px-2.5 py-1 rounded transition-colors cursor-pointer"
             >
               <span>{isExpanded ? 'Quellen einklappen' : 'Quellen anzeigen'}</span>
               {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -113,8 +112,8 @@ export const ScannerBanner: React.FC<ScannerBannerProps> = ({
 
         {/* Expanded Source Chips (1-click toggle to deactivate/reactivate) */}
         {isExpanded && (
-          <div className="mt-3 pt-3 border-t border-[#242424] space-y-2">
-            <p className="text-[11px] font-mono text-neutral-500">
+          <div className="kh-card-divider mt-3 pt-3 border-t border-[#242424] space-y-2">
+            <p className="kh-text-muted text-[11px] font-mono text-neutral-500">
               Alle Quellen aktiv — zum Ausblenden einfach anklicken:
             </p>
             <div className="flex flex-wrap items-center gap-2">
@@ -130,25 +129,25 @@ export const ScannerBanner: React.FC<ScannerBannerProps> = ({
                     onClick={() => onToggleExcludedSource(src.id)}
                     className={`flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border transition-all cursor-pointer ${
                       isExcluded
-                        ? 'bg-black/50 border-[#262626] text-neutral-500 line-through opacity-70 hover:opacity-100 hover:text-neutral-300'
+                        ? 'kh-btn-toggle-off bg-black/50 border-[#262626] text-neutral-500 line-through opacity-70 hover:opacity-100 hover:text-neutral-300'
                         : isError
                         ? 'bg-rose-950/30 border-rose-800/50 text-rose-300 hover:border-rose-500'
                         : isSrcScanning
-                        ? 'bg-[#FF9000]/15 border-[#FF9000]/50 text-[#FF9000]'
-                        : 'bg-[#1b1b1b] border-[#FF9000]/45 hover:border-[#FF9000] text-neutral-200 shadow-[0_0_8px_rgba(255,144,0,0.12)]'
+                        ? 'kh-btn-primary bg-[#FF9000]/15 border-[#FF9000]/50 text-[#FF9000]'
+                        : 'kh-btn-toggle-on bg-[#1b1b1b] border-[#FF9000]/45 hover:border-[#FF9000] text-neutral-200 shadow-[0_0_8px_rgba(255,144,0,0.12)]'
                     }`}
                     title={`${src.name} ${isExcluded ? 'wieder aktivieren' : 'deaktivieren'} — ${src.description}`}
                   >
                     {isSrcScanning ? (
-                      <Loader2 className="w-3 h-3 animate-spin text-[#FF9000]" />
+                      <Loader2 className="kh-accent-text w-3 h-3 animate-spin text-[#FF9000]" />
                     ) : isError ? (
                       <AlertTriangle className="w-3 h-3 text-rose-400" />
                     ) : (
-                      <CheckCircle2 className={`w-3 h-3 ${isExcluded ? 'text-neutral-600' : 'text-[#FF9000]'}`} />
+                      <CheckCircle2 className={`w-3 h-3 ${isExcluded ? 'opacity-50' : 'kh-accent-text text-[#FF9000]'}`} />
                     )}
                     <span className="font-medium">{src.name}</span>
                     {src.eventCount !== undefined && src.eventCount > 0 && (
-                      <span className="text-[10px] font-mono text-neutral-400">({src.eventCount})</span>
+                      <span className="text-[10px] font-mono opacity-75">({src.eventCount})</span>
                     )}
                   </button>
                 );

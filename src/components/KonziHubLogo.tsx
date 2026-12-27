@@ -54,18 +54,32 @@ export const KonziHubLogo: React.FC<KonziHubLogoProps> = ({ onClick }) => {
         }`}
       >
         <span
-          className={`text-white group-hover:text-neutral-200 transition-all duration-500 ${
+          className={`kh-brand-title text-white group-hover:text-neutral-200 transition-all duration-500 ${
             isPunkVisible ? 'translate-x-5 scale-x-50' : 'translate-x-0 scale-x-100'
           }`}
         >
           Konzi
         </span>
         <span
-          className={`ml-1 bg-[#FF9000] group-hover:bg-[#FFA31A] text-black px-2 py-0.5 rounded-[5px] font-black tracking-tight leading-none transition-all duration-500 shadow-[0_0_10px_rgba(255,144,0,0.3)] ${
+          className={`kh-brand-badge relative ml-1 bg-[#FF9000] group-hover:bg-[#FFA31A] text-black px-2 py-0.5 rounded-[5px] font-black tracking-tight leading-none transition-all duration-500 shadow-[0_0_10px_rgba(255,144,0,0.3)] ${
             isPunkVisible ? '-translate-x-6 -translate-y-2 scale-y-150 scale-x-75' : 'translate-x-0 translate-y-0 scale-100'
           }`}
         >
           Hub
+          {/* Cute red bow shown only in Hello Kitty theme */}
+          <svg
+            viewBox="0 0 36 24"
+            fill="none"
+            className="kh-kitty-accent w-6 h-4 absolute -top-2.5 -right-2.5 pointer-events-none drop-shadow-sm"
+            aria-hidden="true"
+          >
+            <path d="M17.5 11.5C13.5 5 5.5 2 3 7.5C1 12 2.5 19 8.5 19C12.5 19 15.5 15.5 17.5 13Z" fill="#FF1F5A" stroke="#7A0B2B" strokeWidth="2" strokeLinejoin="round" />
+            <path d="M18.5 11.5C22.5 5 30.5 2 33 7.5C35 12 33.5 19 27.5 19C23.5 19 20.5 15.5 18.5 13Z" fill="#FF1F5A" stroke="#7A0B2B" strokeWidth="2" strokeLinejoin="round" />
+            <circle cx="9.5" cy="11.5" r="2.2" fill="#FF85B3" />
+            <circle cx="26.5" cy="11.5" r="2.2" fill="#FF85B3" />
+            <circle cx="18" cy="12" r="4.8" fill="#FF1F5A" stroke="#7A0B2B" strokeWidth="2" />
+            <circle cx="16.5" cy="10.5" r="1.4" fill="#FFD1E3" />
+          </svg>
         </span>
       </span>
 
@@ -165,8 +179,8 @@ export const KonziHubLogo: React.FC<KonziHubLogoProps> = ({ onClick }) => {
 
           {/* Compact side tag */}
           <span className="font-display font-black text-[11px] sm:text-xs uppercase tracking-wider leading-[1.05] flex flex-col whitespace-nowrap">
-            <span className="text-white">Besser als</span>
-            <span className="text-[#FF9000] text-sm sm:text-[15px] leading-none">Sex</span>
+            <span className="kh-text-primary text-white">Besser als</span>
+            <span className="kh-accent-text text-[#FF9000] text-sm sm:text-[15px] leading-none">Sex</span>
           </span>
         </span>
       </span>

@@ -209,7 +209,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   const quickCities = citiesList.slice(0, 7);
 
   return (
-    <div className="bg-[#151515] border border-[#FF9000]/45 rounded-xl mb-6 overflow-hidden shadow-[0_0_14px_rgba(255,144,0,0.12)]">
+    <div className="kh-panel bg-[#151515] border border-[#FF9000]/45 rounded-xl mb-6 overflow-hidden shadow-[0_0_14px_rgba(255,144,0,0.12)]">
       {/* Compact Always-Visible Toggle Header */}
       <div
         onClick={() => setIsExpanded(prev => !prev)}
@@ -222,24 +222,24 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             setIsExpanded(prev => !prev);
           }
         }}
-        className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 cursor-pointer select-none hover:bg-[#1b1b1b] transition-colors"
+        className="kh-panel-header px-4 py-3 flex flex-wrap items-center justify-between gap-3 cursor-pointer select-none hover:bg-[#1b1b1b] transition-colors"
       >
         <div className="flex flex-wrap items-center gap-2.5 text-xs">
-          <div className="flex items-center gap-2 font-bold text-white uppercase tracking-wide">
-            <SlidersHorizontal className="w-4 h-4 text-[#FF9000]" />
+          <div className="kh-text-primary flex items-center gap-2 font-bold text-white uppercase tracking-wide">
+            <SlidersHorizontal className="kh-accent-text w-4 h-4 text-[#FF9000]" />
             <span>Suche, Filter &amp; Sortierung</span>
           </div>
 
           {activeSummaryParts.length > 0 && (
-            <span className="text-[11px] font-mono text-[#FF9000] bg-[#FF9000]/10 border border-[#FF9000]/30 px-2 py-0.5 rounded">
+            <span className="kh-badge-count text-[11px] font-mono text-[#FF9000] bg-[#FF9000]/10 border border-[#FF9000]/30 px-2 py-0.5 rounded">
               {activeSummaryParts.join(' · ')}
             </span>
           )}
         </div>
 
         <div className="flex items-center gap-3 ml-auto text-xs">
-          <span className="text-neutral-400 font-mono hidden sm:inline">
-            <strong className="text-white">{totalFiltered}</strong> Konzerte
+          <span className="kh-text-muted text-neutral-400 font-mono hidden sm:inline">
+            <strong className="kh-text-primary text-white">{totalFiltered}</strong> Konzerte
           </span>
 
           {hasActiveFilters && (
@@ -249,7 +249,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 e.stopPropagation();
                 onResetFilters();
               }}
-              className="flex items-center gap-1 text-xs text-[#FF9000] hover:text-[#FFA31A] underline underline-offset-2 cursor-pointer"
+              className="kh-accent-text flex items-center gap-1 text-xs text-[#FF9000] hover:text-[#FFA31A] underline underline-offset-2 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Zurücksetzen</span>
@@ -262,7 +262,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               e.stopPropagation();
               setIsExpanded(prev => !prev);
             }}
-            className="flex items-center gap-1 px-2.5 py-1 rounded bg-black border border-[#FF9000]/60 hover:border-[#FF9000] text-neutral-100 hover:text-[#FF9000] font-semibold transition-all cursor-pointer shadow-[0_0_10px_rgba(255,144,0,0.2)] hover:shadow-[0_0_14px_rgba(255,144,0,0.4)]"
+            className="kh-btn-secondary flex items-center gap-1 px-2.5 py-1 rounded bg-black border border-[#FF9000]/60 hover:border-[#FF9000] text-neutral-100 hover:text-[#FF9000] font-semibold transition-all cursor-pointer shadow-[0_0_10px_rgba(255,144,0,0.2)] hover:shadow-[0_0_14px_rgba(255,144,0,0.4)]"
           >
             <span>{isExpanded ? 'Einklappen' : 'Aufklappen'}</span>
             {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -272,23 +272,23 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
       {/* Collapsible Body */}
       {isExpanded && (
-        <div className="p-4 pt-3 border-t border-[#242424] space-y-4">
+        <div className="kh-panel-body p-4 pt-3 border-t border-[#242424] space-y-4">
           {/* 1. Main Search Row + Sort + View Mode */}
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
             {/* Search Input */}
             <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500" />
+              <Search className="kh-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={e => onSearchChange(e.target.value)}
                 placeholder="Band, Veranstaltungsort, Stadt, Straße, Soli-Zweck..."
-                className="w-full pl-10 pr-9 py-2 bg-black border border-[#2e2e2e] rounded-lg text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#FF9000] transition-colors"
+                className="kh-input w-full pl-10 pr-9 py-2 bg-black border border-[#2e2e2e] rounded-lg text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#FF9000] transition-colors"
               />
               {searchQuery && (
                 <button
                   onClick={() => onSearchChange('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white cursor-pointer"
+                  className="kh-text-muted absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white cursor-pointer"
                   aria-label="Suche leeren"
                 >
                   <X className="w-4 h-4" />
@@ -298,8 +298,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
             {/* Sort & View Mode Toggle */}
             <div className="flex items-center gap-2 shrink-0 justify-end">
-              <div className="flex items-center gap-1.5 bg-black px-2.5 py-1 rounded-lg border border-[#2e2e2e]">
-                <ArrowUpDown className="w-3.5 h-3.5 text-[#FF9000]" />
+              <div className="kh-select-wrap flex items-center gap-1.5 bg-black px-2.5 py-1 rounded-lg border border-[#2e2e2e]">
+                <ArrowUpDown className="kh-accent-text w-3.5 h-3.5 text-[#FF9000]" />
                 <select
                   value={sortBy}
                   onChange={e => onSelectSortBy(e.target.value as 'date-asc' | 'date-desc' | 'newest')}
@@ -312,13 +312,13 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 </select>
               </div>
 
-              <div className="flex items-center gap-1 bg-black p-1 rounded-lg border border-[#2e2e2e]">
+              <div className="kh-select-wrap flex items-center gap-1 bg-black p-1 rounded-lg border border-[#2e2e2e]">
                 <button
                   onClick={() => onToggleViewMode('grid')}
                   className={`p-1.5 rounded transition-colors cursor-pointer ${
                     viewMode === 'grid'
-                      ? 'bg-[#FF9000] text-black'
-                      : 'text-neutral-400 hover:text-white'
+                      ? 'kh-btn-primary bg-[#FF9000] text-black'
+                      : 'kh-text-muted text-neutral-400 hover:text-white'
                   }`}
                   title="Flyer-Rasteransicht"
                   aria-label="Rasteransicht"
@@ -329,8 +329,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   onClick={() => onToggleViewMode('list')}
                   className={`p-1.5 rounded transition-colors cursor-pointer ${
                     viewMode === 'list'
-                      ? 'bg-[#FF9000] text-black'
-                      : 'text-neutral-400 hover:text-white'
+                      ? 'kh-btn-primary bg-[#FF9000] text-black'
+                      : 'kh-text-muted text-neutral-400 hover:text-white'
                   }`}
                   title="Konzert-Listenansicht"
                   aria-label="Listenansicht"
@@ -343,8 +343,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
           {/* 2. City Switcher Row (Dropdown + Quick-Select Cities) */}
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="text-xs font-semibold text-neutral-300 flex items-center gap-1 mr-1">
-              <Building2 className="w-3.5 h-3.5 text-[#FF9000]" />
+            <span className="kh-text-secondary text-xs font-semibold text-neutral-300 flex items-center gap-1 mr-1">
+              <Building2 className="kh-accent-text w-3.5 h-3.5 text-[#FF9000]" />
               <span>Stadt:</span>
             </span>
 
@@ -353,7 +353,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               value={selectedCity}
               onChange={e => onSelectCity(e.target.value)}
               aria-label="Alle Städte durchsuchen"
-              className={`text-xs px-2.5 py-1.5 rounded-md border focus:outline-none focus:border-[#FF9000] cursor-pointer font-medium ${
+              className={`kh-input text-xs px-2.5 py-1.5 rounded-md border focus:outline-none focus:border-[#FF9000] cursor-pointer font-medium ${
                 selectedCity !== 'all'
                   ? 'bg-black border-[#FF9000] text-[#FF9000]'
                   : 'bg-black border-[#2e2e2e] text-white'
@@ -374,8 +374,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               onClick={() => onSelectCity('all')}
               className={`px-2.5 py-1 text-xs rounded-md font-medium border transition-all cursor-pointer whitespace-nowrap ${
                 selectedCity === 'all'
-                  ? 'bg-[#FF9000] border-[#FF9000] text-black font-bold shadow-[0_0_12px_rgba(255,144,0,0.45)]'
-                  : 'bg-black hover:bg-[#242424] text-neutral-200 border-[#FF9000]/40 hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.12)]'
+                  ? 'kh-btn-primary bg-[#FF9000] border-[#FF9000] text-black font-bold shadow-[0_0_12px_rgba(255,144,0,0.45)]'
+                  : 'kh-btn-secondary bg-black hover:bg-[#242424] text-neutral-200 border-[#FF9000]/40 hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.12)]'
               }`}
             >
               Alle Regionen
@@ -387,8 +387,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 onClick={() => onSelectCity(selectedCity === c.city ? 'all' : c.city)}
                 className={`px-2.5 py-1 text-xs rounded-md font-medium border transition-all cursor-pointer whitespace-nowrap ${
                   selectedCity.toLowerCase() === c.city.toLowerCase()
-                    ? 'bg-[#FF9000] border-[#FF9000] text-black font-bold shadow-[0_0_12px_rgba(255,144,0,0.45)]'
-                    : 'bg-black hover:bg-[#242424] text-neutral-200 border-[#FF9000]/40 hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.12)]'
+                    ? 'kh-btn-primary bg-[#FF9000] border-[#FF9000] text-black font-bold shadow-[0_0_12px_rgba(255,144,0,0.45)]'
+                    : 'kh-btn-secondary bg-black hover:bg-[#242424] text-neutral-200 border-[#FF9000]/40 hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.12)]'
                 }`}
               >
                 {c.city}
@@ -399,8 +399,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           {/* 3. Date Segmented Controls + Clickable Kalender */}
           <div className="space-y-2.5 pt-1">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs font-semibold text-neutral-300 flex items-center gap-1 mr-2">
-                <Calendar className="w-3.5 h-3.5 text-[#FF9000]" />
+              <span className="kh-text-secondary text-xs font-semibold text-neutral-300 flex items-center gap-1 mr-2">
+                <Calendar className="kh-accent-text w-3.5 h-3.5 text-[#FF9000]" />
                 <span>Tag:</span>
               </span>
 
@@ -421,8 +421,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   }}
                   className={`px-3 py-1 text-xs rounded-md font-medium border transition-all cursor-pointer whitespace-nowrap ${
                     dateFilter === item.key
-                      ? 'bg-[#FF9000] border-[#FF9000] text-black font-bold shadow-[0_0_12px_rgba(255,144,0,0.45)]'
-                      : 'bg-black hover:bg-[#242424] text-neutral-200 border-[#FF9000]/40 hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.12)]'
+                      ? 'kh-btn-primary bg-[#FF9000] border-[#FF9000] text-black font-bold shadow-[0_0_12px_rgba(255,144,0,0.45)]'
+                      : 'kh-btn-secondary bg-black hover:bg-[#242424] text-neutral-200 border-[#FF9000]/40 hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.12)]'
                   }`}
                 >
                   {item.label}
@@ -445,10 +445,10 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   aria-expanded={isCalendarOpen}
                   className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-md font-medium border transition-all cursor-pointer whitespace-nowrap ${
                     dateFilter === 'custom' && customDate
-                      ? 'bg-[#FF9000] border-[#FF9000] text-black font-bold shadow-[0_0_12px_rgba(255,144,0,0.45)]'
+                      ? 'kh-btn-primary bg-[#FF9000] border-[#FF9000] text-black font-bold shadow-[0_0_12px_rgba(255,144,0,0.45)]'
                       : isCalendarOpen
-                      ? 'bg-[#242424] border-[#FF9000] text-[#FF9000] font-bold shadow-[0_0_12px_rgba(255,144,0,0.3)]'
-                      : 'bg-black hover:bg-[#242424] text-neutral-200 border-[#FF9000]/40 hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.12)]'
+                      ? 'kh-btn-primary bg-[#242424] border-[#FF9000] text-[#FF9000] font-bold shadow-[0_0_12px_rgba(255,144,0,0.3)]'
+                      : 'kh-btn-secondary bg-black hover:bg-[#242424] text-neutral-200 border-[#FF9000]/40 hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.12)]'
                   }`}
                   title="Klickbaren Kalender öffnen, um einen Tag auszuwählen"
                 >
@@ -472,7 +472,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                       onSelectCustomDate('');
                       onSelectDateFilter('all');
                     }}
-                    className="p-1 rounded-md bg-black border border-[#FF9000]/40 hover:border-[#FF9000] text-neutral-400 hover:text-[#FF9000] transition-colors cursor-pointer"
+                    className="kh-btn-icon p-1 rounded-md bg-black border border-[#FF9000]/40 hover:border-[#FF9000] text-neutral-400 hover:text-[#FF9000] transition-colors cursor-pointer"
                     title="Datum-Auswahl aufheben"
                     aria-label="Datum-Auswahl aufheben"
                   >
@@ -482,28 +482,28 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               </div>
             </div>
 
-            {/* Interactive Clickable Dark-Mode Calendar Panel */}
+            {/* Interactive Clickable Calendar Panel */}
             {isCalendarOpen && (
-              <div className="bg-black border border-[#FF9000]/60 rounded-xl p-3.5 max-w-sm shadow-[0_0_20px_rgba(255,144,0,0.2)]">
+              <div className="kh-calendar-box bg-black border border-[#FF9000]/60 rounded-xl p-3.5 max-w-sm shadow-[0_0_20px_rgba(255,144,0,0.2)]">
                 {/* Month / Year Navigation */}
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <button
                     type="button"
                     onClick={() => handleShiftMonth(-1)}
-                    className="p-1.5 rounded-md bg-[#151515] hover:bg-[#242424] border border-[#2e2e2e] hover:border-[#FF9000] text-neutral-200 hover:text-[#FF9000] transition-colors cursor-pointer"
+                    className="kh-btn-icon p-1.5 rounded-md bg-[#151515] hover:bg-[#242424] border border-[#2e2e2e] hover:border-[#FF9000] text-neutral-200 hover:text-[#FF9000] transition-colors cursor-pointer"
                     aria-label="Vorheriger Monat"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
 
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-white tracking-wide">
+                    <span className="kh-text-primary text-sm font-bold text-white tracking-wide">
                       {MONTH_NAMES_DE[calendarMonth.month]} {calendarMonth.year}
                     </span>
                     <button
                       type="button"
                       onClick={() => setCalendarMonth(parseIsoMonthYear(todayIso))}
-                      className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#151515] hover:bg-[#242424] border border-[#FF9000]/40 text-[#FF9000] cursor-pointer transition-colors"
+                      className="kh-btn-secondary text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#151515] hover:bg-[#242424] border border-[#FF9000]/40 text-[#FF9000] cursor-pointer transition-colors"
                       title="Zu aktuellem Monat springen"
                     >
                       Heute
@@ -513,7 +513,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   <button
                     type="button"
                     onClick={() => handleShiftMonth(1)}
-                    className="p-1.5 rounded-md bg-[#151515] hover:bg-[#242424] border border-[#2e2e2e] hover:border-[#FF9000] text-neutral-200 hover:text-[#FF9000] transition-colors cursor-pointer"
+                    className="kh-btn-icon p-1.5 rounded-md bg-[#151515] hover:bg-[#242424] border border-[#2e2e2e] hover:border-[#FF9000] text-neutral-200 hover:text-[#FF9000] transition-colors cursor-pointer"
                     aria-label="Nächster Monat"
                   >
                     <ChevronRight className="w-4 h-4" />
@@ -525,7 +525,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   {WEEKDAYS_DE.map(wd => (
                     <div
                       key={wd}
-                      className="text-[10px] font-mono font-semibold uppercase text-neutral-500 py-0.5"
+                      className="kh-text-muted text-[10px] font-mono font-semibold uppercase text-neutral-500 py-0.5"
                     >
                       {wd}
                     </div>
@@ -560,18 +560,18 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                         }
                         className={`relative h-9 rounded-md text-xs border flex flex-col items-center justify-center transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-[#FF9000] border-[#FF9000] text-black font-bold shadow-[0_0_12px_rgba(255,144,0,0.5)]'
+                            ? 'kh-cal-day-selected bg-[#FF9000] border-[#FF9000] text-black font-bold shadow-[0_0_12px_rgba(255,144,0,0.5)]'
                             : isToday
-                            ? 'bg-[#1a1a1a] border-[#FF9000]/80 text-[#FF9000] font-bold hover:bg-[#242424]'
+                            ? 'kh-cal-day-has-events bg-[#1a1a1a] border-[#FF9000]/80 text-[#FF9000] font-bold hover:bg-[#242424]'
                             : count > 0
-                            ? 'bg-[#151515] hover:bg-[#242424] border-[#FF9000]/35 hover:border-[#FF9000] text-white font-medium'
-                            : 'bg-[#0c0c0c] hover:bg-[#181818] border-[#222222] hover:border-[#FF9000]/40 text-neutral-500 hover:text-neutral-200'
+                            ? 'kh-cal-day-has-events bg-[#151515] hover:bg-[#242424] border-[#FF9000]/35 hover:border-[#FF9000] text-white font-medium'
+                            : 'kh-cal-day bg-[#0c0c0c] hover:bg-[#181818] border-[#222222] hover:border-[#FF9000]/40 text-neutral-500 hover:text-neutral-200'
                         }`}
                       >
                         <span className="leading-none">{cell.day}</span>
                         {count > 0 && (
                           <span
-                            className={`mt-1 w-1.5 h-1.5 rounded-full ${
+                            className={`kh-cal-dot mt-1 w-1.5 h-1.5 rounded-full ${
                               isSelected
                                 ? 'bg-black'
                                 : 'bg-[#FF9000] shadow-[0_0_6px_rgba(255,144,0,0.85)]'
@@ -584,15 +584,15 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 </div>
 
                 {/* Calendar Legend & Close */}
-                <div className="mt-3 pt-2 border-t border-[#1f1f1f] flex items-center justify-between text-[11px] text-neutral-400">
+                <div className="kh-card-divider mt-3 pt-2 border-t border-[#1f1f1f] flex items-center justify-between text-[11px] kh-text-muted text-neutral-400">
                   <span className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#FF9000] shadow-[0_0_6px_rgba(255,144,0,0.85)] inline-block" />
+                    <span className="kh-cal-dot w-2 h-2 rounded-full bg-[#FF9000] shadow-[0_0_6px_rgba(255,144,0,0.85)] inline-block" />
                     <span>Konzerte an diesem Tag</span>
                   </span>
                   <button
                     type="button"
                     onClick={() => setIsCalendarOpen(false)}
-                    className="text-neutral-400 hover:text-[#FF9000] underline underline-offset-2 cursor-pointer"
+                    className="kh-accent-text text-neutral-400 hover:text-[#FF9000] underline underline-offset-2 cursor-pointer"
                   >
                     Schließen
                   </button>
@@ -602,34 +602,34 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           </div>
 
           {/* 4. Collapsible Genre Section */}
-          <div className="rounded-lg border border-[#2a2a2a] bg-black/50 overflow-hidden">
+          <div className="kh-subpanel rounded-lg border border-[#2a2a2a] bg-black/50 overflow-hidden">
             <button
               type="button"
               onClick={() => setIsGenreOpen(prev => !prev)}
               aria-expanded={isGenreOpen}
-              className="w-full px-3 py-2 flex items-center justify-between gap-2 text-xs hover:bg-[#1a1a1a] transition-colors cursor-pointer"
+              className="w-full px-3 py-2 flex items-center justify-between gap-2 text-xs hover:bg-black/5 transition-colors cursor-pointer"
             >
               <div className="flex items-center gap-2">
-                <Tag className="w-3.5 h-3.5 text-[#FF9000]" />
-                <span className="font-semibold text-neutral-200">Genre</span>
+                <Tag className="kh-accent-text w-3.5 h-3.5 text-[#FF9000]" />
+                <span className="kh-text-primary font-semibold text-neutral-200">Genre</span>
                 <span
                   className={`text-[11px] font-mono px-1.5 py-0.5 rounded ${
                     selectedGenre !== 'Alle'
-                      ? 'bg-[#FF9000]/20 text-[#FF9000] border border-[#FF9000]/40 font-bold'
-                      : 'text-neutral-400'
+                      ? 'kh-badge-count bg-[#FF9000]/20 text-[#FF9000] border border-[#FF9000]/40 font-bold'
+                      : 'kh-text-muted text-neutral-400'
                   }`}
                 >
                   {selectedGenre}
                 </span>
               </div>
-              <span className="flex items-center gap-1 text-[11px] text-neutral-400">
+              <span className="kh-text-muted flex items-center gap-1 text-[11px] text-neutral-400">
                 <span>{isGenreOpen ? 'Einklappen' : 'Auswählen'}</span>
                 {isGenreOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
               </span>
             </button>
 
             {isGenreOpen && (
-              <div className="px-3 pb-3 pt-2 border-t border-[#242424] flex flex-wrap items-center gap-1.5">
+              <div className="kh-card-divider px-3 pb-3 pt-2 border-t border-[#242424] flex flex-wrap items-center gap-1.5">
                 {POPULAR_GENRES.map(g => (
                   <button
                     key={g}
@@ -637,8 +637,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                     onClick={() => onSelectGenre(g)}
                     className={`px-2.5 py-1 text-xs rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                       selectedGenre === g
-                        ? 'bg-[#FF9000] text-black font-bold'
-                        : 'bg-black hover:bg-[#242424] text-neutral-400 hover:text-white border border-[#2e2e2e]'
+                        ? 'kh-btn-primary bg-[#FF9000] text-black font-bold'
+                        : 'kh-btn-secondary bg-black hover:bg-[#242424] text-neutral-400 hover:text-white border border-[#2e2e2e]'
                     }`}
                   >
                     {g}
@@ -649,7 +649,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           </div>
 
           {/* 5. Collapsible Sources Multi-Toggle (All active by default, click to deactivate) */}
-          <div className="rounded-lg border border-[#2a2a2a] bg-black/50 overflow-hidden">
+          <div className="kh-subpanel rounded-lg border border-[#2a2a2a] bg-black/50 overflow-hidden">
             <div
               onClick={() => setIsSourcesOpen(prev => !prev)}
               role="button"
@@ -661,16 +661,16 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   setIsSourcesOpen(prev => !prev);
                 }
               }}
-              className="w-full px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs hover:bg-[#1a1a1a] transition-colors cursor-pointer select-none"
+              className="w-full px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs hover:bg-black/5 transition-colors cursor-pointer select-none"
             >
               <div className="flex items-center gap-2">
-                <Globe className="w-3.5 h-3.5 text-[#FF9000]" />
-                <span className="font-semibold text-neutral-200">Quellen</span>
+                <Globe className="kh-accent-text w-3.5 h-3.5 text-[#FF9000]" />
+                <span className="kh-text-primary font-semibold text-neutral-200">Quellen</span>
                 <span
                   className={`text-[11px] font-mono px-1.5 py-0.5 rounded ${
                     excludedSources.length > 0
-                      ? 'bg-[#FF9000]/20 text-[#FF9000] border border-[#FF9000]/40 font-bold'
-                      : 'text-neutral-400'
+                      ? 'kh-badge-count bg-[#FF9000]/20 text-[#FF9000] border border-[#FF9000]/40 font-bold'
+                      : 'kh-text-muted text-neutral-400'
                   }`}
                 >
                   {sources.length - excludedSources.length}/{sources.length} aktiv
@@ -685,12 +685,12 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                       e.stopPropagation();
                       onEnableAllSources();
                     }}
-                    className="text-[11px] text-[#FF9000] hover:text-[#FFA31A] font-semibold underline underline-offset-2 cursor-pointer"
+                    className="kh-accent-text text-[11px] text-[#FF9000] hover:text-[#FFA31A] font-semibold underline underline-offset-2 cursor-pointer"
                   >
                     Alle aktivieren
                   </button>
                 )}
-                <span className="flex items-center gap-1 text-[11px] text-neutral-400">
+                <span className="kh-text-muted flex items-center gap-1 text-[11px] text-neutral-400">
                   <span>{isSourcesOpen ? 'Einklappen' : 'Anpassen'}</span>
                   {isSourcesOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                 </span>
@@ -698,14 +698,14 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             </div>
 
             {isSourcesOpen && (
-              <div className="px-3 pb-3 pt-2 border-t border-[#242424] space-y-2">
-                <div className="flex items-center justify-between text-[11px] text-neutral-400">
+              <div className="kh-card-divider px-3 pb-3 pt-2 border-t border-[#242424] space-y-2">
+                <div className="kh-text-muted flex items-center justify-between text-[11px] text-neutral-400">
                   <span>Klicke auf eine Quelle zum Deaktivieren oder Aktivieren:</span>
                   {excludedSources.length < sources.length && (
                     <button
                       type="button"
                       onClick={onDisableAllSources}
-                      className="text-neutral-400 hover:text-white underline underline-offset-2 cursor-pointer"
+                      className="kh-text-secondary text-neutral-400 hover:text-white underline underline-offset-2 cursor-pointer"
                     >
                       Alle abwählen
                     </button>
@@ -723,14 +723,14 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                         title={isActive ? `${src.name} deaktivieren` : `${src.name} wieder aktivieren`}
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border transition-all cursor-pointer ${
                           isActive
-                            ? 'bg-[#FF9000]/15 border-[#FF9000]/65 text-white hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.16)]'
-                            : 'bg-black/60 border-[#262626] text-neutral-500 line-through hover:text-neutral-300 hover:border-neutral-600'
+                            ? 'kh-btn-toggle-on bg-[#FF9000]/15 border-[#FF9000]/65 text-white hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.16)]'
+                            : 'kh-btn-toggle-off bg-black/60 border-[#262626] text-neutral-500 line-through hover:text-neutral-300 hover:border-neutral-600'
                         }`}
                       >
                         {isActive ? (
-                          <Check className="w-3 h-3 text-[#FF9000] shrink-0" />
+                          <Check className="kh-accent-text w-3 h-3 text-[#FF9000] shrink-0" />
                         ) : (
-                          <X className="w-3 h-3 text-neutral-600 shrink-0" />
+                          <X className="w-3 h-3 opacity-50 shrink-0" />
                         )}
                         <span className="font-medium">{src.name}</span>
                       </button>
@@ -742,7 +742,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           </div>
 
           {/* 6. Collapsible Venues Multi-Toggle (All active by default, click to deactivate) */}
-          <div className="rounded-lg border border-[#2a2a2a] bg-black/50 overflow-hidden">
+          <div className="kh-subpanel rounded-lg border border-[#2a2a2a] bg-black/50 overflow-hidden">
             <div
               onClick={() => setIsVenuesOpen(prev => !prev)}
               role="button"
@@ -754,16 +754,16 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   setIsVenuesOpen(prev => !prev);
                 }
               }}
-              className="w-full px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs hover:bg-[#1a1a1a] transition-colors cursor-pointer select-none"
+              className="w-full px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs hover:bg-black/5 transition-colors cursor-pointer select-none"
             >
               <div className="flex items-center gap-2">
-                <MapPin className="w-3.5 h-3.5 text-[#FF9000]" />
-                <span className="font-semibold text-neutral-200">Veranstaltungsorte</span>
+                <MapPin className="kh-accent-text w-3.5 h-3.5 text-[#FF9000]" />
+                <span className="kh-text-primary font-semibold text-neutral-200">Veranstaltungsorte</span>
                 <span
                   className={`text-[11px] font-mono px-1.5 py-0.5 rounded ${
                     excludedVenues.length > 0
-                      ? 'bg-[#FF9000]/20 text-[#FF9000] border border-[#FF9000]/40 font-bold'
-                      : 'text-neutral-400'
+                      ? 'kh-badge-count bg-[#FF9000]/20 text-[#FF9000] border border-[#FF9000]/40 font-bold'
+                      : 'kh-text-muted text-neutral-400'
                   }`}
                 >
                   {venuesWithCounts.length - excludedVenues.length}/{venuesWithCounts.length} aktiv
@@ -778,12 +778,12 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                       e.stopPropagation();
                       onEnableAllVenues();
                     }}
-                    className="text-[11px] text-[#FF9000] hover:text-[#FFA31A] font-semibold underline underline-offset-2 cursor-pointer"
+                    className="kh-accent-text text-[11px] text-[#FF9000] hover:text-[#FFA31A] font-semibold underline underline-offset-2 cursor-pointer"
                   >
                     Alle aktivieren
                   </button>
                 )}
-                <span className="flex items-center gap-1 text-[11px] text-neutral-400">
+                <span className="kh-text-muted flex items-center gap-1 text-[11px] text-neutral-400">
                   <span>{isVenuesOpen ? 'Einklappen' : 'Anpassen'}</span>
                   {isVenuesOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                 </span>
@@ -791,9 +791,9 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             </div>
 
             {isVenuesOpen && (
-              <div className="px-3 pb-3 pt-2 border-t border-[#242424] space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                  <span className="text-neutral-400">Klicke auf einen Ort zum Aus- oder Einblenden:</span>
+              <div className="kh-card-divider px-3 pb-3 pt-2 border-t border-[#242424] space-y-2.5">
+                <div className="kh-text-muted flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <span>Klicke auf einen Ort zum Aus- oder Einblenden:</span>
 
                   <div className="flex flex-wrap items-center gap-2">
                     <input
@@ -801,14 +801,14 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                       value={venueFilterText}
                       onChange={e => setVenueFilterText(e.target.value)}
                       placeholder="Ort suchen..."
-                      className="px-2.5 py-1 rounded bg-black border border-[#2e2e2e] focus:border-[#FF9000] outline-none text-xs text-white placeholder-neutral-500 w-36 sm:w-44"
+                      className="kh-input px-2.5 py-1 rounded bg-black border border-[#2e2e2e] focus:border-[#FF9000] outline-none text-xs text-white placeholder-neutral-500 w-36 sm:w-44"
                     />
 
                     {excludedVenues.length < venuesWithCounts.length && venuesWithCounts.length > 0 && (
                       <button
                         type="button"
                         onClick={onDisableAllVenues}
-                        className="text-neutral-400 hover:text-white underline underline-offset-2 cursor-pointer"
+                        className="kh-text-secondary text-neutral-400 hover:text-white underline underline-offset-2 cursor-pointer"
                       >
                         Alle abwählen
                       </button>
@@ -827,17 +827,17 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                         title={isActive ? `${venue} ausblenden` : `${venue} wieder einblenden`}
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border transition-all cursor-pointer ${
                           isActive
-                            ? 'bg-[#FF9000]/15 border-[#FF9000]/55 text-white hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.14)]'
-                            : 'bg-black/60 border-[#262626] text-neutral-500 line-through hover:text-neutral-300 hover:border-neutral-600'
+                            ? 'kh-btn-toggle-on bg-[#FF9000]/15 border-[#FF9000]/55 text-white hover:border-[#FF9000] shadow-[0_0_8px_rgba(255,144,0,0.14)]'
+                            : 'kh-btn-toggle-off bg-black/60 border-[#262626] text-neutral-500 line-through hover:text-neutral-300 hover:border-neutral-600'
                         }`}
                       >
                         {isActive ? (
-                          <Check className="w-3 h-3 text-[#FF9000] shrink-0" />
+                          <Check className="kh-accent-text w-3 h-3 text-[#FF9000] shrink-0" />
                         ) : (
-                          <X className="w-3 h-3 text-neutral-600 shrink-0" />
+                          <X className="w-3 h-3 opacity-50 shrink-0" />
                         )}
                         <span className="font-medium">{venue}</span>
-                        <span className="text-[10px] font-mono text-neutral-400">({count})</span>
+                        <span className="text-[10px] font-mono opacity-75">({count})</span>
                       </button>
                     );
                   })}
@@ -846,7 +846,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowAllVenues(prev => !prev)}
-                      className="px-2.5 py-1 rounded-md text-xs font-semibold bg-black border border-dashed border-[#FF9000]/45 text-[#FF9000] hover:border-[#FF9000] transition-colors cursor-pointer"
+                      className="kh-btn-secondary px-2.5 py-1 rounded-md text-xs font-semibold bg-black border border-dashed border-[#FF9000]/45 text-[#FF9000] hover:border-[#FF9000] transition-colors cursor-pointer"
                     >
                       {showAllVenues ? 'Weniger anzeigen' : `+ Alle ${venuesWithCounts.length} Orte anzeigen`}
                     </button>
@@ -858,15 +858,15 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
           {/* Results Counter & Reset Filter */}
           <div className="flex items-center justify-end gap-3 text-xs pt-1">
-            <span className="text-neutral-400 font-mono">
-              <strong className="text-white">{totalFiltered}</strong> Konzerte gefunden
+            <span className="kh-text-muted text-neutral-400 font-mono">
+              <strong className="kh-text-primary text-white">{totalFiltered}</strong> Konzerte gefunden
             </span>
 
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="flex items-center gap-1 text-xs text-[#FF9000] hover:text-[#FFA31A] underline underline-offset-2 cursor-pointer"
+                className="kh-accent-text flex items-center gap-1 text-xs text-[#FF9000] hover:text-[#FFA31A] underline underline-offset-2 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Filter zurücksetzen</span>

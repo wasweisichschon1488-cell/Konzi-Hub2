@@ -66,23 +66,23 @@ export const AiScoutModal: React.FC<AiScoutModalProps> = ({ isOpen, onClose, sel
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-fadeIn"
+      className="kh-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-fadeIn"
     >
       <div
-        className="relative w-full max-w-2xl bg-[#151515] border border-[#2e2e2e] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="kh-modal relative w-full max-w-2xl bg-[#151515] border border-[#2e2e2e] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-5 border-b border-[#262626] flex items-center justify-between bg-black">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded bg-[#FF9000]/15 border border-[#FF9000]/40 text-[#FF9000]">
+        <div className="kh-modal-header p-5 border-b border-[#262626] flex items-center justify-between gap-3 bg-black">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="kh-modal-icon-badge p-2 rounded bg-[#FF9000]/15 border border-[#FF9000]/40 text-[#FF9000] shrink-0">
               <Sparkles className="w-5 h-5" />
             </div>
-            <div>
-              <h3 className="font-display font-black text-xl text-white uppercase tracking-wide">
+            <div className="min-w-0">
+              <h3 className="kh-text-primary font-display font-black text-xl text-white uppercase tracking-wide">
                 Konzi-Hub AI Underground Scout
               </h3>
-              <p className="text-xs text-neutral-400">
+              <p className="kh-text-muted text-xs text-neutral-400">
                 Erkenne Underground-Tipps, Geheimtipps &amp; lokale Szeneninfos
               </p>
             </div>
@@ -90,7 +90,8 @@ export const AiScoutModal: React.FC<AiScoutModalProps> = ({ isOpen, onClose, sel
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#242424] transition-colors cursor-pointer"
+            className="kh-btn-icon p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#242424] transition-colors cursor-pointer shrink-0"
+            aria-label="Schließen"
           >
             <X className="w-5 h-5" />
           </button>
@@ -106,12 +107,12 @@ export const AiScoutModal: React.FC<AiScoutModalProps> = ({ isOpen, onClose, sel
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder="z. B. Crust & Grindcore in Hamburg oder Leipzig DIY Szene..."
-                className="flex-1 text-xs sm:text-sm bg-black border border-[#2e2e2e] rounded-lg px-3.5 py-2.5 text-white placeholder-neutral-500 focus:outline-none focus:border-[#FF9000]"
+                className="kh-input flex-1 text-xs sm:text-sm bg-black border border-[#2e2e2e] rounded-lg px-3.5 py-2.5 text-white placeholder-neutral-500 focus:outline-none focus:border-[#FF9000]"
               />
               <button
                 type="submit"
                 disabled={loading}
-                className="px-4 py-2 bg-[#FF9000] hover:bg-[#FFA31A] text-black font-bold text-xs uppercase tracking-wider rounded-lg transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5 shrink-0"
+                className="kh-btn-primary px-4 py-2 bg-[#FF9000] hover:bg-[#FFA31A] text-black font-bold text-xs uppercase tracking-wider rounded-lg transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5 shrink-0"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
                 <span>Scouten</span>
@@ -120,7 +121,7 @@ export const AiScoutModal: React.FC<AiScoutModalProps> = ({ isOpen, onClose, sel
 
             {/* Quick Prompts */}
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="text-neutral-500">Schnellsuche:</span>
+              <span className="kh-text-muted text-neutral-500">Schnellsuche:</span>
               {[
                 'Berlin Hardcore Punk',
                 'Hamburg Rote Flora & Hafenklang',
@@ -134,7 +135,7 @@ export const AiScoutModal: React.FC<AiScoutModalProps> = ({ isOpen, onClose, sel
                     setQuery(prompt);
                     handleScout(undefined, prompt);
                   }}
-                  className="px-2 py-0.5 rounded bg-black border border-[#2e2e2e] text-neutral-400 hover:text-[#FF9000] hover:border-[#FF9000]/50 cursor-pointer text-[11px]"
+                  className="kh-btn-secondary px-2 py-0.5 rounded bg-black border border-[#2e2e2e] text-neutral-400 hover:text-[#FF9000] hover:border-[#FF9000]/50 cursor-pointer text-[11px]"
                 >
                   {prompt}
                 </button>
@@ -143,7 +144,7 @@ export const AiScoutModal: React.FC<AiScoutModalProps> = ({ isOpen, onClose, sel
           </form>
 
           {error && (
-            <div className="p-3 bg-rose-950/40 border border-rose-800 text-xs text-rose-300 rounded-lg">
+            <div className="kh-error-box p-3 text-xs rounded-lg">
               {error}
             </div>
           )}
@@ -152,8 +153,8 @@ export const AiScoutModal: React.FC<AiScoutModalProps> = ({ isOpen, onClose, sel
           {results && (
             <div className="space-y-4">
               {results.szeneNotes && (
-                <div className="p-4 bg-[#FF9000]/10 border border-[#FF9000]/40 rounded-xl text-xs text-neutral-200 leading-relaxed font-sans">
-                  <span className="font-bold block mb-1 font-mono uppercase tracking-wider text-[#FF9000]">
+                <div className="kh-subpanel kh-text-primary p-4 bg-[#FF9000]/10 border border-[#FF9000]/40 rounded-xl text-xs text-neutral-200 leading-relaxed font-sans">
+                  <span className="kh-accent-text font-bold block mb-1 font-mono uppercase tracking-wider text-[#FF9000]">
                     Szenen-Radar Info:
                   </span>
                   {results.szeneNotes}
@@ -162,7 +163,7 @@ export const AiScoutModal: React.FC<AiScoutModalProps> = ({ isOpen, onClose, sel
 
               {results.scoutedConcerts && results.scoutedConcerts.length > 0 && (
                 <div className="space-y-3">
-                  <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-400">
+                  <h4 className="kh-text-muted text-xs font-mono font-bold uppercase tracking-wider text-neutral-400">
                     Gefundene Underground Termine ({results.scoutedConcerts.length})
                   </h4>
 
@@ -170,31 +171,31 @@ export const AiScoutModal: React.FC<AiScoutModalProps> = ({ isOpen, onClose, sel
                     {results.scoutedConcerts.map((c, i) => (
                       <div
                         key={i}
-                        className="p-3.5 bg-black border border-[#2a2a2a] rounded-xl text-xs space-y-1.5"
+                        className="kh-band-row p-3.5 bg-black border border-[#2a2a2a] rounded-xl text-xs space-y-1.5"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <h5 className="font-display font-bold text-base text-white">
+                          <h5 className="kh-text-primary font-display font-bold text-base text-white">
                             {c.title}
                           </h5>
-                          <span className="text-[11px] font-mono text-[#FF9000] shrink-0">
+                          <span className="kh-accent-text text-[11px] font-mono text-[#FF9000] shrink-0">
                             {c.date} · {c.time}
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-2 text-neutral-400">
-                          <span className="flex items-center gap-1 font-medium text-neutral-200">
-                            <MapPin className="w-3 h-3 text-[#FF9000]" />
+                        <div className="kh-text-muted flex items-center gap-2 text-neutral-400">
+                          <span className="kh-text-secondary flex items-center gap-1 font-medium text-neutral-200">
+                            <MapPin className="kh-accent-text w-3 h-3 text-[#FF9000]" />
                             <span>{c.venue} ({c.city})</span>
                           </span>
                           <span aria-hidden="true">·</span>
                           <span>{c.price}</span>
                         </div>
 
-                        <p className="text-neutral-400 text-[11px] leading-relaxed">
+                        <p className="kh-text-secondary text-neutral-400 text-[11px] leading-relaxed">
                           {c.description}
                         </p>
 
-                        <div className="text-[10px] text-neutral-500 font-mono">
+                        <div className="kh-text-muted text-[10px] text-neutral-500 font-mono">
                           Genres: {c.genres.join(', ')}
                         </div>
                       </div>

@@ -9,6 +9,7 @@ import { EventModal } from './components/EventModal';
 import { NotificationModal } from './components/NotificationModal';
 import { SourcesModal } from './components/SourcesModal';
 import { AiScoutModal } from './components/AiScoutModal';
+import { ThemeSwitcher } from './components/ThemeSwitcher';
 import { exportToIcs } from './utils/calendar';
 import { playNotificationSound } from './utils/audio';
 import { runClientSideScan } from './utils/clientScraper';
@@ -16,6 +17,7 @@ import { extractCitiesList, matchesCity, formatLocalDateIso } from './utils/citi
 import initialEventsData from './data/initialEvents.json';
 import initialSourcesData from './data/initialSources.json';
 import {
+  AppTheme,
   getFavorites,
   toggleFavorite,
   getNotificationRules,
@@ -80,6 +82,23 @@ export default function App() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [sortBy, setSortBy] = useState<'date-asc' | 'date-desc' | 'newest'>('date-asc');
   const [visibleLimit, setVisibleLimit] = useState<number>(120);
+  const [theme, setTheme] = useState<AppTheme>(() => getUserSettings().theme || 'konzihub');
+
+  // Sync theme to documentElement for instant CSS switching
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute('data-theme', theme);
+    if (theme === 'konzihub') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+  }, [theme]);
+
+  const handleSelectTheme = useCallback((nextTheme: AppTheme) => {
+    setTheme(nextTheme);
+    saveUserSettings({ ...getUserSettings(), theme: nextTheme });
+  }, []);
 
   // Modals state
   const [selectedEventModal, setSelectedEventModal] = useState<ConcertEvent | null>(null);
@@ -521,7 +540,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col bg-poster-grid selection:bg-[#FF9000] selection:text-black">
+    <div className="kh-app min-h-screen bg-black text-white flex flex-col bg-poster-grid selection:bg-[#FF9000] selection:text-black">
       {/* 1. Header adhering to Top Bar Contract */}
       <Header
         currentView={currentView}
@@ -545,44 +564,54 @@ export default function App() {
       {/* 2. Main Content Container */}
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
         {/* View Header / Title Banner */}
-        <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 text-xs text-neutral-400 font-mono uppercase tracking-widest mb-1">
-              <span>KONZI-HUB RADAR</span>
-              <span aria-hidden="true">·</span>
-              <span className="text-[#FF9000] font-bold">PUNK · HARDCORE · METAL</span>
-              {selectedCity !== 'all' && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-white font-bold flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-[#FF9000]" />
-                    {selectedCity}
-                  </span>
-                </>
-              )}
+        <div className="kh-page-banner mb-6">
+          <div className="kh-win-titlebar">
+            <span>Konzi-Hub.exe — {selectedCity === 'all' ? 'Alle Regionen' : selectedCity}</span>
+            <span className="kh-win-controls" aria-hidden="true">
+              <span className="kh-win-ctrl-btn">_</span>
+              <span className="kh-win-ctrl-btn">□</span>
+              <span className="kh-win-ctrl-btn">×</span>
+            </span>
+          </div>
+          <div className="kh-page-banner-body flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <div className="kh-text-muted flex items-center gap-2 text-xs text-neutral-400 font-mono uppercase tracking-widest mb-1">
+                <span>KONZI-HUB RADAR</span>
+                <span aria-hidden="true">·</span>
+                <span className="kh-accent-text text-[#FF9000] font-bold">PUNK · HARDCORE · METAL</span>
+                {selectedCity !== 'all' && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="kh-text-primary text-white font-bold flex items-center gap-1">
+                      <MapPin className="kh-accent-text w-3 h-3 text-[#FF9000]" />
+                      {selectedCity}
+                    </span>
+                  </>
+                )}
+              </div>
+
+              <h1 className="kh-text-primary font-display font-black text-3xl sm:text-4xl text-white uppercase tracking-tight">
+                {currentView === 'favorites'
+                  ? 'Deine gemerkten Konzerte'
+                  : currentView === 'alerts'
+                  ? 'Deine Such-Alarme & Treffer'
+                  : selectedCity === 'all'
+                  ? 'Alle Konzerttermine'
+                  : `Konzerte in ${selectedCity}`}
+              </h1>
             </div>
 
-            <h1 className="font-display font-black text-3xl sm:text-4xl text-white uppercase tracking-tight">
-              {currentView === 'favorites'
-                ? 'Deine gemerkten Konzerte'
-                : currentView === 'alerts'
-                ? 'Deine Such-Alarme & Treffer'
-                : selectedCity === 'all'
-                ? 'Alle Konzerttermine'
-                : `Konzerte in ${selectedCity}`}
-            </h1>
+            {/* Action button in header for favorites view */}
+            {currentView === 'favorites' && favorites.length > 0 && (
+              <button
+                onClick={handleExportAllFavorites}
+                className="kh-btn-secondary flex items-center gap-2 px-4 py-2 bg-[#1b1b1b] hover:bg-[#262626] border border-[#2e2e2e] rounded-lg text-xs font-semibold text-white transition-colors cursor-pointer"
+              >
+                <Download className="kh-accent-text w-4 h-4 text-[#FF9000]" />
+                <span>Alle Favoriten (.ics) exportieren</span>
+              </button>
+            )}
           </div>
-
-          {/* Action button in header for favorites view */}
-          {currentView === 'favorites' && favorites.length > 0 && (
-            <button
-              onClick={handleExportAllFavorites}
-              className="flex items-center gap-2 px-4 py-2 bg-[#1b1b1b] hover:bg-[#262626] border border-[#2e2e2e] rounded-lg text-xs font-semibold text-white transition-colors cursor-pointer"
-            >
-              <Download className="w-4 h-4 text-[#FF9000]" />
-              <span>Alle Favoriten (.ics) exportieren</span>
-            </button>
-          )}
         </div>
 
         {/* 4. Filter Toolbar */}
@@ -626,25 +655,25 @@ export default function App() {
             </p>
           </div>
         ) : filteredEvents.length === 0 ? (
-          <div className="py-20 text-center bg-[#151515] border border-[#2a2a2a] rounded-2xl p-8 max-w-xl mx-auto space-y-4">
-            <Flame className="w-10 h-10 text-[#FF9000] mx-auto" />
-            <h3 className="font-display font-bold text-2xl text-white">
+          <div className="kh-panel py-20 text-center bg-[#151515] border border-[#2a2a2a] rounded-2xl p-8 max-w-xl mx-auto space-y-4">
+            <Flame className="kh-accent-text w-10 h-10 text-[#FF9000] mx-auto" />
+            <h3 className="kh-text-primary font-display font-bold text-2xl text-white">
               Keine Termine gefunden
             </h3>
-            <p className="text-sm text-neutral-400 leading-relaxed">
+            <p className="kh-text-muted text-sm text-neutral-400 leading-relaxed">
               Für deine aktuellen Filterkriterien{selectedCity !== 'all' ? ` in ${selectedCity}` : ''} wurden keine Konzerte gefunden. Setze die Filter zurück, wähle eine andere Stadt oder starte einen frischen Scan.
             </p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               <button
                 onClick={handleResetFilters}
-                className="px-4 py-2 bg-[#262626] hover:bg-[#333333] text-xs font-semibold text-white rounded-lg transition-colors cursor-pointer"
+                className="kh-btn-secondary px-4 py-2 bg-[#262626] hover:bg-[#333333] text-xs font-semibold text-white rounded-lg transition-colors cursor-pointer"
               >
                 Alle Filter &amp; Städte anzeigen
               </button>
               <button
                 onClick={handleTriggerScan}
                 disabled={isScanning}
-                className="px-4 py-2 bg-[#FF9000] hover:bg-[#FFA31A] text-xs font-bold text-black rounded-lg transition-colors cursor-pointer"
+                className="kh-btn-primary px-4 py-2 bg-[#FF9000] hover:bg-[#FFA31A] text-xs font-bold text-black rounded-lg transition-colors cursor-pointer"
               >
                 Quellen neu abchecken
               </button>
@@ -686,13 +715,13 @@ export default function App() {
               <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <button
                   onClick={() => setVisibleLimit(prev => prev + 120)}
-                  className="px-6 py-2.5 bg-[#FF9000] hover:bg-[#FFA31A] text-black font-bold text-xs uppercase tracking-wider rounded-lg transition-colors cursor-pointer"
+                  className="kh-btn-primary px-6 py-2.5 bg-[#FF9000] hover:bg-[#FFA31A] text-black font-bold text-xs uppercase tracking-wider rounded-lg transition-colors cursor-pointer"
                 >
                   Weitere Konzerte laden ({Math.min(120, filteredEvents.length - visibleLimit)} von {filteredEvents.length - visibleLimit} übrig)
                 </button>
                 <button
                   onClick={() => setVisibleLimit(filteredEvents.length)}
-                  className="px-4 py-2.5 bg-[#1b1b1b] hover:bg-[#262626] border border-[#2e2e2e] text-xs font-semibold text-neutral-200 rounded-lg transition-colors cursor-pointer"
+                  className="kh-btn-secondary px-4 py-2.5 bg-[#1b1b1b] hover:bg-[#262626] border border-[#2e2e2e] text-xs font-semibold text-neutral-200 rounded-lg transition-colors cursor-pointer"
                 >
                   Alle {filteredEvents.length} anzeigen
                 </button>
@@ -752,37 +781,41 @@ export default function App() {
         onTriggerScan={handleTriggerScan}
       />
 
-      {/* Footer */}
-      <footer className="border-t border-[#1f1f1f] bg-black py-6 text-xs text-neutral-500 font-mono">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-white">
-              Konzi<span className="bg-[#FF9000] text-black px-1 py-0.5 rounded-[3px] ml-0.5">Hub</span>
-            </span>
-            <span>· Punk, Metal, Hardcore Konzert-Scanner</span>
+      {/* Footer with On-The-Go Theme Switcher */}
+      <footer className="kh-footer border-t border-[#1f1f1f] bg-black py-5 text-xs text-neutral-500 font-mono">
+        <div className="max-w-7xl mx-auto px-4 flex flex-col lg:flex-row items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <div className="flex items-center gap-2">
+              <span className="kh-brand-title font-bold text-white">
+                Konzi<span className="kh-brand-badge bg-[#FF9000] text-black px-1 py-0.5 rounded-[3px] ml-0.5">Hub</span>
+              </span>
+              <span className="kh-text-muted">· Punk, Metal, Hardcore Konzert-Scanner</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setIsSourcesModalOpen(true)}
+                className="kh-nav-link hover:text-[#FF9000] transition-colors cursor-pointer"
+              >
+                Quellen
+              </button>
+              <span aria-hidden="true">·</span>
+              <button
+                onClick={() => setIsNotificationModalOpen(true)}
+                className="kh-nav-link hover:text-[#FF9000] transition-colors cursor-pointer"
+              >
+                Benachrichtigungen
+              </button>
+              <span aria-hidden="true">·</span>
+              <button
+                onClick={() => setIsAiScoutModalOpen(true)}
+                className="kh-nav-link hover:text-[#FF9000] transition-colors cursor-pointer"
+              >
+                AI Scout
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => setIsSourcesModalOpen(true)}
-              className="hover:text-[#FF9000] transition-colors cursor-pointer"
-            >
-              Quellen
-            </button>
-            <span aria-hidden="true">·</span>
-            <button
-              onClick={() => setIsNotificationModalOpen(true)}
-              className="hover:text-[#FF9000] transition-colors cursor-pointer"
-            >
-              Benachrichtigungen
-            </button>
-            <span aria-hidden="true">·</span>
-            <button
-              onClick={() => setIsAiScoutModalOpen(true)}
-              className="hover:text-[#FF9000] transition-colors cursor-pointer"
-            >
-              AI Scout
-            </button>
-          </div>
+
+          <ThemeSwitcher theme={theme} onSelectTheme={handleSelectTheme} />
         </div>
       </footer>
     </div>

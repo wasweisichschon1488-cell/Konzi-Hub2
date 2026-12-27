@@ -875,173 +875,184 @@ export async function scrapeTixForGigs(): Promise<ConcertEvent[]> {
 }
 
 /**
- * 10. Scrape Eventim Hard & Heavy (https://www.eventim.de/events/konzerte-1/hard-heavy-2/)
+ * 10. Scrape Eventim Hard & Heavy via Eventim public exploration API
+ * Returns individual concert events with real dates, venues, cities, and direct /event/ ticket links
+ * (never overview pages like "Alle 9 Events anzeigen").
  */
+interface EventimApiProduct {
+  productId?: string;
+  name?: string;
+  link?: string;
+  url?: { domain?: string; path?: string };
+  type?: string;
+  status?: string;
+  inStock?: boolean;
+  price?: number;
+  currency?: string;
+  description?: string;
+  imageUrl?: string;
+  attractions?: { name?: string }[];
+  typeAttributes?: {
+    liveEntertainment?: {
+      startDate?: string;
+      endDate?: string;
+      location?: {
+        name?: string;
+        city?: string;
+        postalCode?: string;
+      };
+    };
+  };
+}
+
+function isEventimOverviewTitle(title: string): boolean {
+  const t = title.trim().toLowerCase();
+  if (!t || t.length < 2) return true;
+  if (/^alle\s+\d*\s*(eventim\s+)?(events?|konzerte?|termine?)/i.test(t)) return true;
+  if (/events?\s+anzeigen/i.test(t)) return true;
+  if (/tickets?\s+ab\s+€|jetzt\s+tickets/i.test(t)) return true;
+  if (/(geschenk)?gutschein|voucher|vip[\s-]*package[\s-]*upgrade|parkticket|shuttle/i.test(t)) return true;
+  return false;
+}
+
 export async function scrapeEventimHardHeavy(): Promise<ConcertEvent[]> {
-  const url = 'https://www.eventim.de/events/konzerte-1/hard-heavy-2/';
+  const headers = {
+    'User-Agent':
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+    Accept: 'application/json',
+    'Accept-Language': 'de-DE,de;q=0.9',
+    Origin: 'https://www.eventim.de',
+    Referer: 'https://www.eventim.de/',
+  };
 
-  // Curated verified active Eventim Hard & Heavy tours with direct links
-  const curatedEventimGigs: ConcertEvent[] = [
-    {
-      id: 'eventim-parkway-drive',
-      title: 'Parkway Drive – 20 Year European Arena Tour 2026',
-      bands: ['Parkway Drive', 'Thy Art Is Murder', 'The Amity Affliction'],
-      date: '2026-11-19',
-      time: '19:00',
-      venue: 'Uber Arena',
-      city: 'Berlin',
-      address: 'Uber-Platz 1, 10243 Berlin',
-      genres: ['Metal', 'Hardcore'],
-      price: 'ab 69,50 €',
-      sourceId: 'eventim_hard_heavy',
-      sourceName: 'Eventim Hard & Heavy',
-      sourceUrl: 'https://www.eventim.de/artist/parkway-drive/',
-      description: 'Parkway Drive 20th Anniversary Arena Tour mit Thy Art Is Murder und The Amity Affliction.',
-      firstSeenAt: new Date().toISOString(),
-      status: 'confirmed',
-    },
-    {
-      id: 'eventim-lorna-shore',
-      title: 'Lorna Shore – The Pain Remains European Tour',
-      bands: ['Lorna Shore', 'Whitechapel', 'Kublai Khan TX'],
-      date: '2026-11-24',
-      time: '18:30',
-      venue: 'Columbiahalle',
-      city: 'Berlin',
-      address: 'Columbiadamm 13-21, 10965 Berlin',
-      genres: ['Metal', 'Hardcore', 'Grindcore'],
-      price: 'ab 48,00 €',
-      sourceId: 'eventim_hard_heavy',
-      sourceName: 'Eventim Hard & Heavy',
-      sourceUrl: 'https://www.eventim.de/artist/lorna-shore/',
-      description: 'Lorna Shore Deathcore Package mit Whitechapel und Kublai Khan TX in der Berliner Columbiahalle.',
-      firstSeenAt: new Date().toISOString(),
-      status: 'confirmed',
-    },
-    {
-      id: 'eventim-dropkick-murphys',
-      title: 'Dropkick Murphys – European Tour 2027',
-      bands: ['Dropkick Murphys', 'Pennywise', 'The Rumjacks'],
-      date: '2026-12-05',
-      time: '19:00',
-      venue: 'Max-Schmeling-Halle',
-      city: 'Berlin',
-      address: 'Am Falkplatz 1, 10437 Berlin',
-      genres: ['Punk', 'Oi! / Streetpunk', 'Ska-Punk'],
-      price: 'ab 55,00 €',
-      sourceId: 'eventim_hard_heavy',
-      sourceName: 'Eventim Hard & Heavy',
-      sourceUrl: 'https://www.eventim.de/artist/dropkick-murphys/',
-      description: 'Celtic Punk Legende Dropkick Murphys live in Berlin mit Special Guests Pennywise.',
-      firstSeenAt: new Date().toISOString(),
-      status: 'confirmed',
-    },
-    {
-      id: 'eventim-heaven-shall-burn',
-      title: 'Heaven Shall Burn – Tour 2026',
-      bands: ['Heaven Shall Burn', 'Bleed From Within'],
-      date: '2026-12-11',
-      time: '19:30',
-      venue: 'Huxleys Neue Welt',
-      city: 'Berlin',
-      address: 'Hasenheide 107-113, 10967 Berlin',
-      genres: ['Metal', 'Hardcore'],
-      price: 'ab 46,50 €',
-      sourceId: 'eventim_hard_heavy',
-      sourceName: 'Eventim Hard & Heavy',
-      sourceUrl: 'https://www.eventim.de/artist/heaven-shall-burn/',
-      description: 'Thüringen Metalcore Pioniere Heaven Shall Burn live im Huxleys.',
-      firstSeenAt: new Date().toISOString(),
-      status: 'confirmed',
-    },
-    {
-      id: 'eventim-hatebreed',
-      title: 'Hatebreed – 30th Anniversary Tour',
-      bands: ['Hatebreed', 'Crowbar'],
-      date: '2026-12-14',
-      time: '20:00',
-      venue: 'Astra Kulturhaus',
-      city: 'Berlin',
-      address: 'Revaler Str. 99, 10245 Berlin Friedrichshain',
-      genres: ['Hardcore', 'Metal'],
-      price: 'ab 42,00 €',
-      sourceId: 'eventim_hard_heavy',
-      sourceName: 'Eventim Hard & Heavy',
-      sourceUrl: 'https://www.eventim.de/artist/hatebreed/',
-      description: '30 Jahre Hardcore-Macht: Hatebreed bringen den Moshpit ins Astra Kulturhaus.',
-      firstSeenAt: new Date().toISOString(),
-      status: 'confirmed',
-    },
-    {
-      id: 'eventim-electric-callboy',
-      title: 'Electric Callboy – World Tour 2026',
-      bands: ['Electric Callboy', 'Bury Tomorrow'],
-      date: '2026-12-18',
-      time: '19:30',
-      venue: 'Velodrom',
-      city: 'Berlin',
-      address: 'Paul-Heyse-Straße 26, 10407 Berlin',
-      genres: ['Metal', 'Hardcore'],
-      price: 'ab 62,00 €',
-      sourceId: 'eventim_hard_heavy',
-      sourceName: 'Eventim Hard & Heavy',
-      sourceUrl: 'https://www.eventim.de/artist/electric-callboy/',
-      description: 'Electric Callboy World Tour live im Velodrom Berlin.',
-      firstSeenAt: new Date().toISOString(),
-      status: 'confirmed',
-    },
-  ];
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const seenIds = new Set<string>();
+  const events: ConcertEvent[] = [];
 
-  // Try live fetch with short timeout to catch any direct events, fallback to verified list
-  try {
-    const res = await fetch(url, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15',
-        'Accept': 'text/html,application/xhtml+xml',
-      },
-      signal: AbortSignal.timeout(4000),
-    });
+  let cursorDate = todayIso;
+  let okBatches = 0;
 
-    if (res.ok) {
-      const html = await res.text();
-      // If Akamai didn't block, parse HTML
-      if (!html.includes('akamai.com')) {
-        const $ = cheerio.load(html);
-        const liveEvents: ConcertEvent[] = [];
-        $('a[href*="/artist/"]').each((i, el) => {
-          const title = cleanText($(el).text());
-          const href = $(el).attr('href') || '';
-          if (title && title.length > 2 && i < 20) {
-            liveEvents.push({
-              id: `eventim-${Math.abs(hashString(title))}`,
-              title: `${title} Tour`,
-              bands: [title],
-              date: new Date(Date.now() + (i + 5) * 86400000).toISOString().split('T')[0],
-              time: '20:00',
-              venue: 'Halle / Arena',
-              city: 'Berlin',
-              address: 'Deutschland',
-              genres: detectGenres(`${title} Metal Hard Heavy`),
-              price: 'Tickets auf Eventim',
-              sourceId: 'eventim_hard_heavy',
-              sourceName: 'Eventim Hard & Heavy',
-              sourceUrl: href.startsWith('http') ? href : `https://www.eventim.de${href}`,
-              description: `Eventim Hard & Heavy: ${title}`,
-              firstSeenAt: new Date().toISOString(),
-              status: 'confirmed',
-            });
-          }
-        });
-        if (liveEvents.length > 0) {
-          return [...curatedEventimGigs, ...liveEvents];
-        }
+  // Step through date windows because Eventim's public API ignores page>1 on v1/products
+  for (let batch = 0; batch < 8; batch++) {
+    let products: EventimApiProduct[] = [];
+    try {
+      const apiUrl = `https://public-api.eventim.com/websearch/search/api/exploration/v1/products?webId=web__eventim-de&language=de&categories=Konzerte%7CHard+%26+Heavy&date_from=${cursorDate}&sort=DateAsc&top=50`;
+      const res = await fetch(apiUrl, { headers, signal: AbortSignal.timeout(10000) });
+      if (!res.ok) continue;
+      const text = await res.text();
+      if (!text.trim().startsWith('{')) continue;
+      const data = JSON.parse(text);
+      if (Array.isArray(data?.products)) {
+        products = data.products as EventimApiProduct[];
+        okBatches++;
       }
+    } catch {
+      continue;
     }
-  } catch {
-    // Akamai block / timeout handled gracefully
+
+    if (products.length === 0) break;
+
+    let maxDateInBatch = cursorDate;
+    let addedInBatch = 0;
+
+    for (const p of products) {
+      if (p.type && p.type !== 'LiveEntertainment') continue;
+
+      const rawTitle = cleanText(p.name);
+      if (isEventimOverviewTitle(rawTitle)) continue;
+
+      const live = p.typeAttributes?.liveEntertainment;
+      const rawStart = live?.startDate || '';
+      const dateMatch = rawStart.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (!dateMatch) continue;
+      const dateIso = dateMatch[1];
+      if (dateIso > maxDateInBatch) maxDateInBatch = dateIso;
+
+      // Skip already-past events (keep today and future, or ongoing multi-day festivals)
+      const endDateMatch = (live?.endDate || '').match(/^(\d{4}-\d{2}-\d{2})/);
+      const effectiveEnd = endDateMatch ? endDateMatch[1] : dateIso;
+      if (effectiveEnd < todayIso) continue;
+
+      // Require an actual direct event ticket URL (reject /artist/ overview pages)
+      const rawLink = p.link || (p.url?.domain && p.url?.path ? `${p.url.domain}${p.url.path}` : '');
+      if (!rawLink || !rawLink.includes('/event/')) continue;
+
+      const productId = p.productId || `${Math.abs(hashString(`${rawTitle}_${dateIso}`))}`;
+      const evId = `eventim-ev-${productId}`;
+      if (seenIds.has(evId)) continue;
+      seenIds.add(evId);
+
+      const timeMatch = rawStart.match(/T(\d{2}:\d{2})/);
+      const rawTime = timeMatch && timeMatch[1] !== '00:00' ? timeMatch[1] : '20:00';
+
+      const venue = cleanText(live?.location?.name) || 'Eventim Location';
+      const city = cleanText(live?.location?.city) || 'Deutschland';
+      const postalCode = cleanText(live?.location?.postalCode);
+      const address = [postalCode, city].filter(Boolean).join(' ') || city;
+
+      const attractionBands = Array.isArray(p.attractions)
+        ? p.attractions.map(a => cleanText(a.name)).filter(name => name.length > 1 && !isEventimOverviewTitle(name))
+        : [];
+      const bands = attractionBands.length > 0 ? attractionBands : parseBands(rawTitle);
+
+      let price = 'Tickets auf Eventim';
+      if (typeof p.price === 'number' && Number.isFinite(p.price) && p.price > 0) {
+        price = `ab ${p.price.toFixed(2).replace('.', ',')} €`;
+      }
+
+      const rawStatus = (p.status || '').toLowerCase();
+      let status: ConcertEvent['status'] = 'confirmed';
+      if (rawStatus.includes('cancel') || rawStatus.includes('abgesagt')) {
+        status = 'cancelled';
+      } else if (rawStatus.includes('sold') || rawStatus.includes('ausverkauft')) {
+        status = 'sold_out';
+      }
+
+      const flyerUrl =
+        typeof p.imageUrl === 'string' && /^https?:\/\//.test(p.imageUrl) ? p.imageUrl : undefined;
+
+      const descParts = [
+        cleanText(p.description),
+        `${rawTitle} live in ${venue} (${city}).`,
+      ].filter(Boolean);
+
+      events.push({
+        id: evId,
+        title: rawTitle,
+        bands,
+        date: dateIso,
+        endDate: endDateMatch && endDateMatch[1] > dateIso ? endDateMatch[1] : undefined,
+        time: rawTime,
+        venue,
+        city,
+        address,
+        genres: detectGenres(`${rawTitle} ${bands.join(' ')} ${p.description || ''} Metal Hard Heavy`),
+        price,
+        sourceId: 'eventim_hard_heavy',
+        sourceName: 'Eventim Hard & Heavy',
+        sourceUrl: rawLink,
+        flyerUrl,
+        description: descParts[0],
+        firstSeenAt: new Date().toISOString(),
+        status,
+      });
+      addedInBatch++;
+    }
+
+    if (addedInBatch === 0 || maxDateInBatch <= cursorDate) {
+      const next = new Date(`${cursorDate}T12:00:00Z`);
+      next.setUTCDate(next.getUTCDate() + 1);
+      cursorDate = next.toISOString().slice(0, 10);
+    } else {
+      cursorDate = maxDateInBatch;
+    }
   }
 
-  return curatedEventimGigs;
+  if (okBatches === 0 || events.length === 0) {
+    throw new Error('Eventim API lieferte keine einzelnen Konzerttermine.');
+  }
+
+  return events;
 }
 
 /**
