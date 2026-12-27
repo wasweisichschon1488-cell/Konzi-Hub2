@@ -1,6 +1,55 @@
 import * as cheerio from 'cheerio';
 import crypto from 'crypto';
+import http from 'http';
+import https from 'https';
 import { ConcertEvent, ConcertSource } from '../types/concert';
+
+/**
+ * IPv4-first HTTP/HTTPS GET helper using Node built-in modules.
+ * Avoids undici's default 10s IPv6/TLS connect stalls and handles redirects cleanly.
+ */
+function fetchTextHttp(
+  url: string,
+  headers: Record<string, string> = {},
+  timeoutMs = 15000,
+  redirectCount = 0
+): Promise<{ status: number; text: string }> {
+  return new Promise((resolve, reject) => {
+    const parsed = new URL(url);
+    const client = parsed.protocol === 'https:' ? https : http;
+
+    const req = client.get(
+      url,
+      {
+        family: 4,
+        headers,
+        timeout: timeoutMs,
+      },
+      res => {
+        const status = res.statusCode || 0;
+        const location = res.headers.location;
+        if ([301, 302, 303, 307, 308].includes(status) && location && redirectCount < 4) {
+          res.resume();
+          const nextUrl = new URL(location, url).href;
+          fetchTextHttp(nextUrl, headers, timeoutMs, redirectCount + 1).then(resolve, reject);
+          return;
+        }
+
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk: Buffer) => chunks.push(chunk));
+        res.on('end', () => {
+          resolve({ status, text: Buffer.concat(chunks).toString('utf8') });
+        });
+        res.on('error', reject);
+      }
+    );
+
+    req.on('timeout', () => {
+      req.destroy(new Error(`Timeout nach ${Math.round(timeoutMs / 1000)}s`));
+    });
+    req.on('error', reject);
+  });
+}
 
 // Helper to sanitize text & decode common HTML entities (including German umlauts)
 function cleanText(text?: string | null): string {
@@ -162,16 +211,17 @@ export async function scrapeAskAPunk(): Promise<ConcertEvent[]> {
  */
 export async function scrapeKnox(): Promise<ConcertEvent[]> {
   const url = 'https://knox.p-u-n-k.de/db/feed.php';
-  const res = await fetch(url, {
-    headers: {
-      'User-Agent': 'KonziHub/1.0 (Mozilla/5.0; DIY Concert Finder)',
+  const res = await fetchTextHttp(
+    url,
+    {
+      'User-Agent': 'KonziHub/1.0 (DIY Concert Finder)',
       'Accept': 'application/rss+xml, application/xml, text/xml',
     },
-    signal: AbortSignal.timeout(12000),
-  });
+    8000
+  );
 
-  if (!res.ok) throw new Error(`Knox DB returned HTTP ${res.status}`);
-  const xml = await res.text();
+  if (res.status < 200 || res.status >= 300) throw new Error(`Knox DB returned HTTP ${res.status}`);
+  const xml = res.text;
   const $ = cheerio.load(xml, { xmlMode: true });
 
   const events: ConcertEvent[] = [];
@@ -270,26 +320,28 @@ export async function scrapeStressfaktor(): Promise<ConcertEvent[]> {
 
   const events: ConcertEvent[] = [];
   const seenIds = new Set<string>();
+  let okPages = 0;
 
   for (const pageUrl of urls) {
     try {
-      const res = await fetch(pageUrl, {
-        signal: AbortSignal.timeout(8000),
-      });
+      // Use a non-browser User-Agent so Anubis bot-check doesn't return an HTML challenge page
+      const res = await fetchTextHttp(
+        pageUrl,
+        {
+          'User-Agent': 'KonziHub/1.0 (DIY Concert Finder)',
+          'Accept': 'text/html,application/xhtml+xml,*/*',
+        },
+        18000
+      );
 
-      if (!res.ok) continue;
-      const html = await res.text();
+      if (res.status < 200 || res.status >= 300) continue;
+      const html = res.text;
+      if (html.includes('anubis') && !html.includes('views-row')) continue;
+      okPages++;
       const $ = cheerio.load(html);
-
-      // Check current day date header if available
-      const dayHeader = $('h3').first().text().trim(); // e.g. "So., 8. November 2026"
 
       $('.views-row').each((_, el) => {
         try {
-          const rowId = $(el).attr('id') || `sf-${Math.random()}`;
-          if (seenIds.has(rowId)) return;
-          seenIds.add(rowId);
-
           const titleEl = $(el).find('.views-field-title h4 a');
           const title = cleanText(titleEl.text() || $(el).find('.views-field-title').text());
           if (!title) return;
@@ -321,6 +373,11 @@ export async function scrapeStressfaktor(): Promise<ConcertEvent[]> {
             dateIso = d.toISOString().split('T')[0];
           }
 
+          const domId = $(el).attr('id');
+          const rowId = domId || `sf-${Math.abs(hashString(`${title}|${dateIso}|${venue}`))}`;
+          if (seenIds.has(rowId)) return;
+          seenIds.add(rowId);
+
           const genres = detectGenres(`${title} ${category} ${body}`);
           const bands = parseBands(title);
 
@@ -348,13 +405,17 @@ export async function scrapeStressfaktor(): Promise<ConcertEvent[]> {
             firstSeenAt: new Date().toISOString(),
             status: 'confirmed',
           });
-        } catch (e) {
+        } catch {
           // ignore row error
         }
       });
-    } catch (e) {
-      // ignore page error
+    } catch {
+      // ignore single page error and try remaining days
     }
+  }
+
+  if (okPages === 0) {
+    throw new Error('Stressfaktor konnte nicht geladen werden (Timeout / Bot-Schutz).');
   }
 
   return events;
@@ -366,12 +427,17 @@ export async function scrapeStressfaktor(): Promise<ConcertEvent[]> {
 export async function scrapeRadarSquat(): Promise<ConcertEvent[]> {
   const url =
     'https://radar.squat.net/api/1.2/search/events.json?facets[country][]=DE&facets[category][]=music-concert&limit=30';
-  const res = await fetch(url, {
-    signal: AbortSignal.timeout(15000),
-  });
+  const res = await fetchTextHttp(
+    url,
+    {
+      'User-Agent': 'KonziHub/1.0 (DIY Concert Finder)',
+      'Accept': 'application/json',
+    },
+    15000
+  );
 
-  if (!res.ok) throw new Error(`Radar Squat returned HTTP ${res.status}`);
-  const data = await res.json();
+  if (res.status < 200 || res.status >= 300) throw new Error(`Radar Squat returned HTTP ${res.status}`);
+  const data = JSON.parse(res.text);
   const rawEvents = data.result;
   if (!rawEvents || typeof rawEvents !== 'object') return [];
 
@@ -619,15 +685,16 @@ export async function scrapeMadTourbooking(): Promise<ConcertEvent[]> {
 
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      const res = await fetch(url, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+      const res = await fetchTextHttp(
+        url,
+        {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
           'Accept': 'text/html,application/xhtml+xml',
         },
-        signal: AbortSignal.timeout(18000),
-      });
-      if (!res.ok) throw new Error(`M.A.D. Tourbooking returned HTTP ${res.status}`);
-      html = await res.text();
+        15000
+      );
+      if (res.status < 200 || res.status >= 300) throw new Error(`M.A.D. Tourbooking returned HTTP ${res.status}`);
+      html = res.text;
       break;
     } catch (err) {
       if (attempt === 2) throw err;
@@ -1384,16 +1451,17 @@ export async function scrapeAstra(): Promise<ConcertEvent[]> {
  */
 export async function scrapePunkrockKonzerte(): Promise<ConcertEvent[]> {
   const apiUrl = 'https://www.punkrock-konzerte.de/backend/getData.php';
-  const res = await fetch(apiUrl, {
-    headers: {
-      'User-Agent': 'KonziHub/1.0 (Mozilla/5.0; DIY Concert Finder)',
+  const res = await fetchTextHttp(
+    apiUrl,
+    {
+      'User-Agent': 'KonziHub/1.0 (DIY Concert Finder)',
       'Accept': 'application/json',
     },
-    signal: AbortSignal.timeout(12000),
-  });
+    8000
+  );
 
-  if (!res.ok) throw new Error(`Punkrock-Konzerte.de returned HTTP ${res.status}`);
-  const data = await res.json();
+  if (res.status < 200 || res.status >= 300) throw new Error(`Punkrock-Konzerte.de returned HTTP ${res.status}`);
+  const data = JSON.parse(res.text);
   const gigs = Array.isArray(data?.gigs) ? data.gigs : [];
 
   const yesterday = new Date();

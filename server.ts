@@ -200,6 +200,12 @@ const sources: ConcertSource[] = [
   },
 ];
 
+// Pre-seed eventCount from loaded snapshot so UI always reflects cached events accurately
+for (const src of sources) {
+  const count = cachedEvents.filter(e => e.sourceId === src.id).length;
+  if (count > 0) src.eventCount = count;
+}
+
 // Perform full scan across enabled sources in parallel
 async function runFullScan(): Promise<ScanResult> {
   if (isScanning) {
@@ -273,6 +279,7 @@ async function runFullScan(): Promise<ScanResult> {
         scannedEvents.push(...preserved);
 
         source.status = preserved.length > 0 ? 'online' : 'error';
+        source.eventCount = preserved.length;
         source.errorMessage = err.message || 'Scrape-Fehler';
         sourceStats.push({
           sourceId: source.id,

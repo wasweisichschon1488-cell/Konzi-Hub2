@@ -144,10 +144,10 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             onClick={onTriggerScan}
             disabled={isScanning}
-            className="kh-btn-primary flex items-center gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold tracking-wide uppercase bg-[#FF9000] hover:bg-[#FFA31A] active:scale-95 text-black rounded-lg transition-all duration-150 cursor-pointer disabled:opacity-75 disabled:cursor-wait shadow-sm shadow-[#FF9000]/20 whitespace-nowrap"
+            className="kh-btn-primary flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-bold tracking-wide uppercase bg-[#FF9000] hover:bg-[#FFA31A] active:scale-95 text-black rounded-lg transition-all duration-150 cursor-pointer disabled:opacity-75 disabled:cursor-wait shadow-sm shadow-[#FF9000]/20 whitespace-nowrap"
           >
-            <RefreshCw className={`w-4 h-4 ${isScanning ? 'animate-spin' : ''}`} />
-            <span>{isScanning ? 'Checkt Quellen...' : 'Quellen abchecken'}</span>
+            <RefreshCw className={`w-4 h-4 shrink-0 ${isScanning ? 'animate-spin' : ''}`} />
+            <span>{isScanning ? 'Aktualisiert...' : 'Aktualisieren'}</span>
           </button>
         </div>
       </div>
