@@ -230,7 +230,27 @@ async function runFullScan(): Promise<ScanResult> {
         if (source.id === 'askapunk') {
           eventsFromSource = await scrapeAskAPunk();
         } else if (source.id === 'knox') {
-          eventsFromSource = await scrapeKnox();
+          const freshKnox = await scrapeKnox();
+          // Preserve known exact venue/price/description for IDs already in cache when Knox falls back to the compact HTML overview table
+          const prevKnoxById = new Map<string, ConcertEvent>();
+          for (const ev of cachedEvents) {
+            if (ev.sourceId === 'knox') prevKnoxById.set(ev.id, ev);
+          }
+          eventsFromSource = freshKnox.map(ev => {
+            if (ev.price === 'Siehe Details (Knox)') {
+              const prev = prevKnoxById.get(ev.id);
+              if (prev && prev.venue && prev.venue !== prev.address) {
+                return {
+                  ...ev,
+                  venue: prev.venue,
+                  price: prev.price || ev.price,
+                  time: prev.time || ev.time,
+                  description: prev.description || ev.description,
+                };
+              }
+            }
+            return ev;
+          });
         } else if (source.id === 'stressfaktor') {
           eventsFromSource = await scrapeStressfaktor();
         } else if (source.id === 'radar_squat') {

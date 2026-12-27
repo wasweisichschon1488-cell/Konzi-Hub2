@@ -207,106 +207,255 @@ export async function scrapeAskAPunk(): Promise<ConcertEvent[]> {
 }
 
 /**
- * 2. Scrape Knox Punk & Hardcore Kalender (RSS feed)
+ * Parse Knox DB HTML search table (index.php?action=suche) into ConcertEvents.
+ * Used as a live fallback when direct RSS feed access is blocked/timed out.
  */
-export async function scrapeKnox(): Promise<ConcertEvent[]> {
-  const url = 'https://knox.p-u-n-k.de/db/feed.php';
-  const res = await fetchTextHttp(
-    url,
-    {
-      'User-Agent': 'KonziHub/1.0 (DIY Concert Finder)',
-      'Accept': 'application/rss+xml, application/xml, text/xml',
-    },
-    8000
-  );
-
-  if (res.status < 200 || res.status >= 300) throw new Error(`Knox DB returned HTTP ${res.status}`);
-  const xml = res.text;
-  const $ = cheerio.load(xml, { xmlMode: true });
-
+function parseKnoxHtmlTable(html: string, minDateIso: string): ConcertEvent[] {
+  const $ = cheerio.load(html);
   const events: ConcertEvent[] = [];
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  const minDateIso = yesterday.toISOString().split('T')[0];
+  const seenIds = new Set<string>();
 
-  const items = $('item'); // Process all upcoming events in feed without artificial cutoff
-
-  items.each((_, el) => {
+  $('tr').each((_, el) => {
     try {
-      const itemTitle = cleanText($(el).find('title').text());
-      const guid = cleanText($(el).find('guid').text());
-      const link = cleanText($(el).find('link').text()) || guid;
-      const descHtml = $(el).find('description').text();
+      const tds = $(el).find('td');
+      if (tds.length < 3) return;
 
-      // Extract details from CDATA
-      const getField = (label: string): string => {
-        const regex = new RegExp(`<b>${label}:<\\/b>\\s*([\\s\\S]*?)(?:<br\\s*\\/?>|$)`, 'i');
-        const match = descHtml.match(regex);
-        return match ? cleanText(match[1]) : '';
-      };
+      const dateText = cleanText(tds.eq(2).text());
+      const dateMatch = dateText.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+      if (!dateMatch) return;
+      const dateIso = `${dateMatch[3]}-${dateMatch[2]}-${dateMatch[1]}`;
+      if (dateIso < minDateIso) return;
 
-      const bandsRaw = getField('Band\\(s\\)') || itemTitle.replace(/^\d{2}\.\d{2}\.\d{4}:?\s*/, '');
-      const datumRaw = getField('Datum'); // DD.MM.YYYY
-      const ortRaw = getField('Ort') || 'Berlin';
-      const woRaw = getField('Wo') || 'Club / DIY Space';
-      const preisRaw = getField('Preis');
-      const sonstigesRaw = getField('Sonstiges');
+      const rawTitleHtml = tds.eq(0).html() || '';
+      const rawLines = rawTitleHtml
+        .split(/<br\s*\/?>/i)
+        .map(line =>
+          cleanText(line)
+            .replace(/[\u{2600}-\u{27BF}\u{1F300}-\u{1FAFF}\uFE0E\uFE0F]/gu, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+        )
+        .filter(Boolean);
 
-      // Convert DD.MM.YYYY to YYYY-MM-DD
-      let dateIso = '';
-      if (datumRaw) {
-        const parts = datumRaw.match(/(\d{2})\.(\d{2})\.(\d{4})/);
-        if (parts) {
-          dateIso = `${parts[3]}-${parts[2]}-${parts[1]}`;
-        }
-      }
+      if (rawLines.length === 0) return;
+      const fullText = rawLines.join(' ');
+      const title = rawLines[0];
+      if (!title || title.length < 2) return;
 
-      if (!dateIso) {
-        const titleDateMatch = itemTitle.match(/(\d{2})\.(\d{2})\.(\d{4})/);
-        if (titleDateMatch) {
-          dateIso = `${titleDateMatch[3]}-${titleDateMatch[2]}-${titleDateMatch[1]}`;
-        }
-      }
-
-      if (!dateIso || dateIso < minDateIso) return;
-
-      const bands = parseBands(bandsRaw);
-      const genres = detectGenres(`${bandsRaw} ${sonstigesRaw} ${woRaw}`);
-
-      // Extract city from Ort
+      const ortRaw = cleanText(tds.eq(1).text()) || 'Deutschland';
       let city = ortRaw;
-      const zipMatch = ortRaw.match(/\d{4,5}\s+([^,]+)/);
+      const zipMatch = ortRaw.match(/\d{4,5}\s+([A-Za-zÄÖÜäöüß\-]+(?:\s+am\s+[A-Za-zÄÖÜäöüß\-]+)?)/);
       if (zipMatch) {
         city = zipMatch[1].trim();
+      } else {
+        city = ortRaw.split(/\s+/)[0] || 'Deutschland';
       }
 
-      const idMatch = guid.match(/id=(\d+)/) || link.match(/id=(\d+)/);
-      const id = idMatch ? `knox-${idMatch[1]}` : `knox-${Math.abs(hashString(bandsRaw + dateIso + woRaw))}`;
+      const detailsHref =
+        tds.eq(3).find('a[href*="id="]').last().attr('href') ||
+        tds.eq(3).find('a').last().attr('href') ||
+        '';
+      const idMatch = detailsHref.match(/id=(\d+)/);
+      const id = idMatch
+        ? `knox-${idMatch[1]}`
+        : `knox-${Math.abs(hashString(title + dateIso + ortRaw))}`;
+      if (seenIds.has(id)) return;
+      seenIds.add(id);
+
+      const sourceUrl = idMatch
+        ? `https://knox.p-u-n-k.de/db/index.php?id=${idMatch[1]}`
+        : 'https://knox.p-u-n-k.de/db/';
+
+      const bandSet = new Set<string>();
+      for (const b of parseBands(title)) {
+        if (b.length > 1) bandSet.add(b);
+      }
+      for (const extraLine of rawLines.slice(1, 8)) {
+        if (
+          /^(line\s*up|infos?|einlass|beginn|vvk|ak|eintritt|preis|ausverkauft|sold\s*out|abgesagt|cancelled|verlegt|support|plus|mit|zum\s+ersten|ist\s+eine)/i.test(
+            extraLine
+          )
+        ) {
+          continue;
+        }
+        if (/^(punk|punkrock|hardcore|ska|oi!?|metal|emo|rock|post-punk|grindcore)$/i.test(extraLine)) {
+          continue;
+        }
+        if (extraLine.length >= 2 && extraLine.length <= 42) {
+          for (const b of parseBands(extraLine)) {
+            if (b.length > 1 && b.length <= 42) bandSet.add(b);
+          }
+        }
+      }
+
+      const bands = Array.from(bandSet).slice(0, 10);
+      const genres = detectGenres(fullText);
+
+      let status: ConcertEvent['status'] = 'confirmed';
+      if (/abgesagt|cancelled/i.test(fullText)) {
+        status = 'cancelled';
+      } else if (/ausverkauft|sold\s*out/i.test(fullText)) {
+        status = 'sold_out';
+      }
+
+      const extraDesc = rawLines.slice(1).join(' · ');
+      const secondLine = rawLines[1] || '';
+      const appendSecondLine =
+        secondLine.length >= 2 &&
+        secondLine.length <= 40 &&
+        !/^(line\s*up|infos?|einlass|beginn|vvk|ak|eintritt|preis|ausverkauft|sold\s*out|abgesagt|cancelled|verlegt|zum\s+ersten|ist\s+eine)\b/i.test(
+          secondLine
+        ) &&
+        !secondLine.endsWith(':');
 
       events.push({
         id,
-        title: bandsRaw,
-        bands: bands.length > 0 ? bands : [bandsRaw],
+        title: appendSecondLine ? `${title} – ${secondLine}` : title,
+        bands: bands.length > 0 ? bands : [title],
         date: dateIso,
         time: '20:00',
-        venue: woRaw,
-        city: city || 'Berlin',
+        venue: ortRaw,
+        city,
         address: ortRaw,
         genres,
-        price: preisRaw || 'Vvk / Ak',
+        price: 'Siehe Details (Knox)',
         sourceId: 'knox',
         sourceName: 'Knox Punk/Hardcore DB',
-        sourceUrl: link || guid || 'https://knox.p-u-n-k.de/db/',
-        description: sonstigesRaw ? `${sonstigesRaw}` : `Punk/Hardcore Konzert in ${woRaw} (${ortRaw})`,
+        sourceUrl,
+        description: extraDesc || `Punk/Hardcore Konzert in ${ortRaw}`,
         firstSeenAt: new Date().toISOString(),
-        status: 'confirmed',
+        status,
       });
     } catch {
-      // ignore individual parse error
+      // ignore corrupted row
     }
   });
 
   return events;
+}
+
+/**
+ * 2. Scrape Knox Punk & Hardcore Kalender (direct RSS primary, live HTML reader fallback)
+ */
+export async function scrapeKnox(): Promise<ConcertEvent[]> {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const minDateIso = yesterday.toISOString().split('T')[0];
+
+  // Attempt 1: Direct RSS feed (fastest & includes venue/price directly)
+  let rssError: Error | null = null;
+  try {
+    const url = 'https://knox.p-u-n-k.de/db/feed.php';
+    const res = await fetchTextHttp(
+      url,
+      {
+        'User-Agent': 'KonziHub/1.0 (DIY Concert Finder)',
+        'Accept': 'application/rss+xml, application/xml, text/xml',
+      },
+      6000
+    );
+
+    if (res.status >= 200 && res.status < 300 && res.text.includes('<item')) {
+      const xml = res.text;
+      const $ = cheerio.load(xml, { xmlMode: true });
+      const events: ConcertEvent[] = [];
+
+      $('item').each((_, el) => {
+        try {
+          const itemTitle = cleanText($(el).find('title').text());
+          const guid = cleanText($(el).find('guid').text());
+          const link = cleanText($(el).find('link').text()) || guid;
+          const descHtml = $(el).find('description').text();
+
+          const getField = (label: string): string => {
+            const regex = new RegExp(`<b>${label}:<\\/b>\\s*([\\s\\S]*?)(?:<br\\s*\\/?>|$)`, 'i');
+            const match = descHtml.match(regex);
+            return match ? cleanText(match[1]) : '';
+          };
+
+          const bandsRaw = getField('Band\\(s\\)') || itemTitle.replace(/^\d{2}\.\d{2}\.\d{4}:?\s*/, '');
+          const datumRaw = getField('Datum');
+          const ortRaw = getField('Ort') || 'Berlin';
+          const woRaw = getField('Wo') || 'Club / DIY Space';
+          const preisRaw = getField('Preis');
+          const sonstigesRaw = getField('Sonstiges');
+
+          let dateIso = '';
+          if (datumRaw) {
+            const parts = datumRaw.match(/(\d{2})\.(\d{2})\.(\d{4})/);
+            if (parts) dateIso = `${parts[3]}-${parts[2]}-${parts[1]}`;
+          }
+          if (!dateIso) {
+            const titleDateMatch = itemTitle.match(/(\d{2})\.(\d{2})\.(\d{4})/);
+            if (titleDateMatch) {
+              dateIso = `${titleDateMatch[3]}-${titleDateMatch[2]}-${titleDateMatch[1]}`;
+            }
+          }
+          if (!dateIso || dateIso < minDateIso) return;
+
+          const bands = parseBands(bandsRaw);
+          const genres = detectGenres(`${bandsRaw} ${sonstigesRaw} ${woRaw}`);
+
+          let city = ortRaw;
+          const zipMatch = ortRaw.match(/\d{4,5}\s+([A-Za-zÄÖÜäöüß\-]+(?:\s+am\s+[A-Za-zÄÖÜäöüß\-]+)?)/);
+          if (zipMatch) city = zipMatch[1].trim();
+
+          const idMatch = guid.match(/id=(\d+)/) || link.match(/id=(\d+)/);
+          const id = idMatch ? `knox-${idMatch[1]}` : `knox-${Math.abs(hashString(bandsRaw + dateIso + woRaw))}`;
+
+          events.push({
+            id,
+            title: bandsRaw,
+            bands: bands.length > 0 ? bands : [bandsRaw],
+            date: dateIso,
+            time: '20:00',
+            venue: woRaw,
+            city: city || 'Berlin',
+            address: ortRaw,
+            genres,
+            price: preisRaw || 'Vvk / Ak',
+            sourceId: 'knox',
+            sourceName: 'Knox Punk/Hardcore DB',
+            sourceUrl: link || guid || 'https://knox.p-u-n-k.de/db/',
+            description: sonstigesRaw ? `${sonstigesRaw}` : `Punk/Hardcore Konzert in ${woRaw} (${ortRaw})`,
+            firstSeenAt: new Date().toISOString(),
+            status: 'confirmed',
+          });
+        } catch {
+          // ignore individual parse error
+        }
+      });
+
+      if (events.length > 0) return events;
+    }
+  } catch (err: any) {
+    rssError = err;
+  }
+
+  // Attempt 2: Live Knox DB HTML Komplettliste via reader relay (bypasses datacenter IP blocks on All-Inkl)
+  const relayUrl = 'https://r.jina.ai/https://knox.p-u-n-k.de/db/index.php?action=suche';
+  const relayRes = await fetchTextHttp(
+    relayUrl,
+    {
+      'User-Agent': 'KonziHub/1.0 (DIY Concert Finder)',
+      'X-Return-Format': 'html',
+      'Accept': 'text/html,*/*',
+    },
+    35000
+  );
+
+  if (relayRes.status < 200 || relayRes.status >= 300) {
+    throw new Error(
+      `Knox DB nicht erreichbar (Direkt: ${rssError?.message || 'Timeout'}, Relay: HTTP ${relayRes.status})`
+    );
+  }
+
+  const htmlEvents = parseKnoxHtmlTable(relayRes.text, minDateIso);
+  if (htmlEvents.length === 0) {
+    throw new Error('Knox HTML-Liste enthielt keine auslesbaren Termine.');
+  }
+
+  return htmlEvents;
 }
 
 /**
@@ -1451,17 +1600,43 @@ export async function scrapeAstra(): Promise<ConcertEvent[]> {
  */
 export async function scrapePunkrockKonzerte(): Promise<ConcertEvent[]> {
   const apiUrl = 'https://www.punkrock-konzerte.de/backend/getData.php';
-  const res = await fetchTextHttp(
-    apiUrl,
-    {
-      'User-Agent': 'KonziHub/1.0 (DIY Concert Finder)',
-      'Accept': 'application/json',
-    },
-    8000
-  );
+  let data: any = null;
 
-  if (res.status < 200 || res.status >= 300) throw new Error(`Punkrock-Konzerte.de returned HTTP ${res.status}`);
-  const data = JSON.parse(res.text);
+  try {
+    const res = await fetchTextHttp(
+      apiUrl,
+      {
+        'User-Agent': 'KonziHub/1.0 (DIY Concert Finder)',
+        'Accept': 'application/json',
+      },
+      6000
+    );
+    if (res.status >= 200 && res.status < 300) {
+      data = JSON.parse(res.text);
+    }
+  } catch {
+    data = null;
+  }
+
+  // Fallback via reader relay when All-Inkl blocks datacenter IP egress
+  if (!data) {
+    const relayRes = await fetchTextHttp(
+      `https://r.jina.ai/${apiUrl}`,
+      {
+        'User-Agent': 'KonziHub/1.0 (DIY Concert Finder)',
+        'X-Return-Format': 'html',
+        'Accept': 'text/html,*/*',
+      },
+      20000
+    );
+    if (relayRes.status < 200 || relayRes.status >= 300) {
+      throw new Error(`Punkrock-Konzerte.de returned HTTP ${relayRes.status}`);
+    }
+    const $ = cheerio.load(relayRes.text);
+    const jsonText = $('pre').text().trim() || relayRes.text.trim();
+    data = JSON.parse(jsonText);
+  }
+
   const gigs = Array.isArray(data?.gigs) ? data.gigs : [];
 
   const yesterday = new Date();

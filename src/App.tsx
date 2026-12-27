@@ -184,7 +184,7 @@ export default function App() {
 
       // A: Try Node.js backend first
       try {
-        const res = await fetch('/api/scan', { method: 'POST', signal: AbortSignal.timeout(20000) });
+        const res = await fetch('/api/scan', { method: 'POST', signal: AbortSignal.timeout(45000) });
         const isJson = res.ok && (res.headers.get('content-type') || '').includes('application/json');
         if (isJson) {
           const scanResult: ScanResult = await res.json();
