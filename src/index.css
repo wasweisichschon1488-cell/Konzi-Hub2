@@ -980,3 +980,1340 @@ body {
 [data-theme="hellokitty"] .group:hover .kh-card-hover-title {
   color: #d6005d;
 }
+
+/* =====================================================================
+   WINDOWS XP LUNA THEME (Redesigned)
+   Real sunlit rolling-hill wallpaper layer, authentic #ECE9D8 Explorer
+   toolbar header, crisp white window cards, subtle #0054E3 Luna frame,
+   classic #003C74 dialog buttons & iconic glossy blue XP taskbar footer
+   ===================================================================== */
+
+[data-theme="winxp"] {
+  --font-display: "Tahoma", "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+  --font-sans: "Tahoma", "Segoe UI", Arial, sans-serif;
+  --font-mono: "Tahoma", "Lucida Console", monospace;
+}
+
+[data-theme="winxp"] body {
+  background-color: #2c6cb0;
+  color: #000000;
+  font-family: "Tahoma", "Segoe UI", Arial, sans-serif;
+}
+
+[data-theme="winxp"] .kh-app {
+  background-color: #2c6cb0;
+  background-image: none;
+  color: #000000;
+}
+
+/* Keep all app chrome cleanly above the fixed XP wallpaper image */
+[data-theme="winxp"] .kh-app > header,
+[data-theme="winxp"] .kh-app > main,
+[data-theme="winxp"] .kh-app > section,
+[data-theme="winxp"] .kh-app > footer {
+  position: relative;
+  z-index: 10;
+}
+
+/* Classic Windows XP Explorer / IE6 top toolbar */
+[data-theme="winxp"] .kh-header {
+  background: linear-gradient(180deg, #f9f8f4 0%, #ece9d8 78%, #dfdac5 100%);
+  backdrop-filter: none;
+  border-top: 4px solid #0a58ec;
+  border-bottom: 1px solid #aca899;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 10px rgba(0, 24, 64, 0.24);
+}
+
+[data-theme="winxp"] .kh-header-mobile {
+  background-color: #ece9d8;
+  border-top: 1px solid #aca899;
+}
+
+[data-theme="winxp"] .kh-brand-title {
+  color: #003399;
+  text-shadow: none;
+}
+
+[data-theme="winxp"] .kh-brand-badge {
+  background: linear-gradient(180deg, #4b94f6 0%, #0a58ec 55%, #0744bc 100%);
+  color: #ffffff;
+  border-radius: 3px;
+  border: 1px solid #00309c;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  font-style: normal;
+}
+
+[data-theme="winxp"] .kh-nav-link {
+  color: #1f2937;
+  border-bottom: 2px solid transparent;
+  padding: 0.28rem 0.6rem;
+  border-radius: 3px;
+  font-weight: 600;
+}
+[data-theme="winxp"] .kh-nav-link:hover {
+  background: #ffffff;
+  color: #003c74;
+  box-shadow: inset 0 0 0 1px #b6c9e8;
+}
+[data-theme="winxp"] .kh-nav-link-active {
+  background: #d6e6ff;
+  color: #003399;
+  font-weight: 700;
+  border-radius: 3px;
+  border-bottom: 2px solid #0a58ec;
+  box-shadow: inset 0 0 0 1px #7fa8e8;
+}
+
+/* Glossy Luna window titlebar (used on banner & modals) */
+[data-theme="winxp"] .kh-win-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 5px 8px;
+  background: linear-gradient(180deg, #3c91ff 0%, #1566ec 14%, #0653dc 55%, #0446c2 90%, #0a58ec 100%);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  text-shadow: 1px 1px 1px rgba(0, 20, 70, 0.55);
+  border-radius: 6px 6px 0 0;
+  border-bottom: 1px solid #00309c;
+  user-select: none;
+}
+
+[data-theme="winxp"] .kh-win-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+[data-theme="winxp"] .kh-win-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(180deg, #62a7ff 0%, #2471ec 50%, #1353c4 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+[data-theme="winxp"] .kh-win-ctrl-btn:last-child {
+  background: linear-gradient(180deg, #f28e7b 0%, #df472f 48%, #b62511 100%);
+}
+
+/* Main title window */
+[data-theme="winxp"] .kh-page-banner {
+  background-color: #ece9d8;
+  border: 2px solid #0054e3;
+  border-radius: 8px 8px 3px 3px;
+  padding: 0;
+  box-shadow: 0 6px 24px rgba(0, 24, 64, 0.32);
+}
+[data-theme="winxp"] .kh-page-banner-body {
+  background: linear-gradient(180deg, #ffffff 0%, #f5f4ec 100%);
+  padding: 14px 18px;
+  border-radius: 0 0 2px 2px;
+}
+
+/* Filter / Control Panel window */
+[data-theme="winxp"] .kh-panel {
+  background-color: #ece9d8;
+  color: #000000;
+  border: 2px solid #0054e3;
+  border-radius: 8px 8px 3px 3px;
+  box-shadow: 0 5px 18px rgba(0, 24, 64, 0.28);
+}
+
+[data-theme="winxp"] .kh-panel-header {
+  background: linear-gradient(180deg, #749be6 0%, #3d75e3 25%, #235cd1 100%);
+  color: #ffffff;
+  border-radius: 6px 6px 0 0;
+}
+[data-theme="winxp"] .kh-panel-header:hover {
+  background: linear-gradient(180deg, #86aaf0 0%, #4e84eb 25%, #3068db 100%);
+}
+[data-theme="winxp"] .kh-panel-header * {
+  color: #ffffff;
+}
+
+[data-theme="winxp"] .kh-panel-body {
+  background-color: #f4f3eb;
+  color: #000000;
+  border-top: 1px solid #b5b2a0;
+}
+
+[data-theme="winxp"] .kh-subpanel {
+  background-color: #ffffff;
+  color: #000000;
+  border: 1px solid #c9c6b4;
+  border-radius: 3px;
+}
+
+[data-theme="winxp"] .kh-calendar-box {
+  background-color: #ffffff;
+  color: #000000;
+  border: 2px solid #0054e3;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 24, 64, 0.32);
+}
+
+/* Concert Cards: clean crisp white XP Explorer tiles */
+[data-theme="winxp"] .kh-card {
+  background-color: rgba(255, 255, 255, 0.96);
+  color: #000000;
+  border: 1px solid #91aad4;
+  border-top: 3px solid #3c7be4;
+  border-radius: 5px 5px 3px 3px;
+  box-shadow: 0 3px 12px rgba(0, 26, 68, 0.22);
+  backdrop-filter: blur(2px);
+}
+[data-theme="winxp"] .kh-card:hover {
+  background-color: #f2f7ff;
+  border-color: #316ac5;
+  border-top-color: #0a58ec;
+  box-shadow: 0 0 0 1px #7db3ff, 0 6px 20px rgba(0, 32, 92, 0.32);
+}
+[data-theme="winxp"] .kh-card-divider {
+  border-color: #dcdfd6;
+}
+
+[data-theme="winxp"] .kh-date-box {
+  background: linear-gradient(180deg, #f3f7ff 0%, #e1ecff 100%);
+  color: #002366;
+  border: 1px solid #9ab4db;
+  border-radius: 3px;
+}
+[data-theme="winxp"] .kh-date-box-dow {
+  color: #0a58ec;
+}
+[data-theme="winxp"] .kh-date-box-day {
+  color: #002366;
+}
+[data-theme="winxp"] .kh-date-box-mon {
+  color: #4a5b7a;
+}
+
+[data-theme="winxp"] .kh-text-primary {
+  color: #111827;
+}
+[data-theme="winxp"] .kh-text-secondary {
+  color: #25344d;
+}
+[data-theme="winxp"] .kh-text-muted {
+  color: #4b5563;
+}
+[data-theme="winxp"] .kh-accent-text {
+  color: #0046c7;
+}
+
+[data-theme="winxp"] .kh-input {
+  background-color: #ffffff;
+  color: #000000;
+  border: 1px solid #7f9db9;
+  border-radius: 2px;
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.06);
+}
+[data-theme="winxp"] .kh-input::placeholder {
+  color: #6b7280;
+}
+[data-theme="winxp"] .kh-input:focus {
+  border-color: #0a58ec;
+  box-shadow: 0 0 0 2px rgba(10, 88, 236, 0.2);
+}
+[data-theme="winxp"] .kh-input option {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+[data-theme="winxp"] .kh-select-wrap {
+  background-color: #ffffff;
+  color: #000000;
+  border: 1px solid #7f9db9;
+  border-radius: 3px;
+}
+[data-theme="winxp"] .kh-select-wrap select {
+  color: #000000;
+}
+[data-theme="winxp"] .kh-select-wrap option {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+/* Iconic XP green Start-button gradient for primary actions */
+[data-theme="winxp"] .kh-btn-primary {
+  background: linear-gradient(180deg, #74cb54 0%, #42a628 52%, #2f8519 100%);
+  color: #ffffff;
+  border: 1px solid #1e5910;
+  border-radius: 4px;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+[data-theme="winxp"] .kh-btn-primary:hover {
+  background: linear-gradient(180deg, #86da66 0%, #4ebc32 52%, #399b20 100%);
+  color: #ffffff;
+}
+
+/* Authentic subtle XP Luna dialog button */
+[data-theme="winxp"] .kh-btn-secondary {
+  background: linear-gradient(180deg, #ffffff 0%, #f1efe4 82%, #e2dfd0 100%);
+  color: #000000;
+  border: 1px solid #003c74;
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+[data-theme="winxp"] .kh-btn-secondary:hover {
+  background: linear-gradient(180deg, #fffdf4 0%, #f8f0d8 100%);
+  border-color: #003c74;
+  box-shadow: inset 0 0 0 2px #f6c25b;
+  color: #000000;
+}
+
+[data-theme="winxp"] .kh-btn-toggle-off {
+  background-color: #efede2;
+  color: #777465;
+  border: 1px dashed #aca899;
+  border-radius: 3px;
+  text-decoration: line-through;
+}
+
+[data-theme="winxp"] .kh-btn-toggle-on {
+  background: linear-gradient(180deg, #ffffff 0%, #e9f2ff 100%);
+  color: #003c74;
+  border: 1px solid #6b94cc;
+  border-radius: 3px;
+}
+[data-theme="winxp"] .kh-btn-toggle-on:hover {
+  background: linear-gradient(180deg, #eef5ff 0%, #d4e6ff 100%);
+  border-color: #316ac5;
+}
+
+[data-theme="winxp"] .kh-btn-icon {
+  background: linear-gradient(180deg, #ffffff 0%, #f0eee3 88%);
+  color: #003c74;
+  border: 1px solid #8ea4c2;
+  border-radius: 3px;
+}
+[data-theme="winxp"] .kh-btn-icon:hover {
+  border-color: #003c74;
+  box-shadow: inset 0 0 0 1px #f6c25b;
+  background: #fff9e6;
+}
+[data-theme="winxp"] .kh-btn-icon-active {
+  background: linear-gradient(180deg, #3c91ff 0%, #0a58ec 100%);
+  color: #ffffff;
+  border: 1px solid #00309c;
+  border-radius: 3px;
+}
+
+[data-theme="winxp"] .kh-banner {
+  background: linear-gradient(180deg, rgba(244, 243, 235, 0.96) 0%, rgba(232, 229, 214, 0.96) 100%);
+  color: #1f2937;
+  border-top: 2px solid #0a58ec;
+  backdrop-filter: blur(4px);
+}
+
+/* Iconic Windows XP Taskbar Footer */
+[data-theme="winxp"] .kh-footer {
+  background: linear-gradient(180deg, #3e80ee 0%, #245edc 18%, #1f53cb 82%, #1740a6 100%);
+  color: #eef5ff;
+  border-top: 1px solid #6ea7ff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 -2px 12px rgba(0, 16, 48, 0.35);
+}
+[data-theme="winxp"] .kh-footer .kh-brand-title {
+  color: #ffffff;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.35);
+}
+[data-theme="winxp"] .kh-footer .kh-text-muted {
+  color: #dbeafe;
+}
+[data-theme="winxp"] .kh-footer .kh-nav-link {
+  color: #eef5ff;
+  background: transparent;
+  box-shadow: none;
+}
+[data-theme="winxp"] .kh-footer .kh-nav-link:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+[data-theme="winxp"] .kh-modal-overlay {
+  background-color: rgba(0, 24, 64, 0.45);
+  backdrop-filter: blur(3px);
+}
+[data-theme="winxp"] .kh-modal {
+  background-color: #ece9d8;
+  color: #000000;
+  border: 3px solid #0054e3;
+  border-radius: 8px 8px 3px 3px;
+  box-shadow: 0 12px 34px rgba(0, 16, 48, 0.48);
+}
+[data-theme="winxp"] .kh-modal-header {
+  background: linear-gradient(180deg, #3c91ff 0%, #0a58ec 20%, #0746c2 100%);
+  color: #ffffff;
+  border-bottom: 1px solid #00309c;
+}
+[data-theme="winxp"] .kh-modal-header h2,
+[data-theme="winxp"] .kh-modal-header h3,
+[data-theme="winxp"] .kh-modal-header p,
+[data-theme="winxp"] .kh-modal-header span {
+  color: #ffffff;
+}
+[data-theme="winxp"] .kh-modal-icon-badge {
+  background: linear-gradient(180deg, #62c445 0%, #3c9b24 100%);
+  color: #ffffff;
+  border: 1px solid #1e5711;
+  border-radius: 4px;
+}
+[data-theme="winxp"] .kh-modal-footer {
+  background-color: #ece9d8;
+  border-top: 1px solid #aca899;
+}
+[data-theme="winxp"] .kh-modal-float-close {
+  display: none;
+}
+
+[data-theme="winxp"] .kh-flyer-fade {
+  background: linear-gradient(to top, #ece9d8, rgba(236, 233, 216, 0.25), transparent);
+}
+[data-theme="winxp"] .kh-danger-text {
+  color: #b52613;
+}
+[data-theme="winxp"] .kh-error-box {
+  background-color: #fff2f0;
+  border: 1px solid #cf2a16;
+  color: #8c1a0b;
+  border-radius: 3px;
+}
+
+[data-theme="winxp"] .kh-band-row {
+  background-color: #ffffff;
+  color: #000000;
+  border: 1px solid #b6c9e8;
+  border-radius: 3px;
+}
+
+/* Start-Button inspired theme cycle button in taskbar */
+[data-theme="winxp"] .kh-theme-cycle-btn {
+  background: linear-gradient(180deg, #74cb54 0%, #42a628 52%, #2b7a16 100%);
+  color: #ffffff;
+  border: 1px solid #1a4f0f;
+  border-radius: 4px 12px 12px 4px;
+  font-style: italic;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+[data-theme="winxp"] .kh-theme-cycle-btn:hover {
+  background: linear-gradient(180deg, #86da66 0%, #4ebc32 52%, #35941d 100%);
+}
+[data-theme="winxp"] .kh-theme-opt {
+  background: linear-gradient(180deg, #4b8bf5 0%, #2667dc 100%);
+  color: #eef5ff;
+  border: 1px solid #0e348a;
+  border-radius: 3px;
+}
+[data-theme="winxp"] .kh-theme-opt:hover {
+  background: linear-gradient(180deg, #629eff 0%, #3477f0 100%);
+  color: #ffffff;
+}
+[data-theme="winxp"] .kh-theme-opt-active {
+  background: linear-gradient(180deg, #1b42a1 0%, #163686 100%);
+  color: #ffffff;
+  border: 1px solid #79b8ff;
+  border-radius: 3px;
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="winxp"] .kh-cal-day {
+  background-color: #ffffff;
+  color: #000000;
+  border: 1px solid #d4d0c8;
+  border-radius: 2px;
+}
+[data-theme="winxp"] .kh-cal-day:hover {
+  background-color: #e6f0ff;
+  border-color: #316ac5;
+}
+[data-theme="winxp"] .kh-cal-day-has-events {
+  background-color: #fff6cf;
+  color: #002366;
+  border: 1px solid #e59700;
+  font-weight: 700;
+}
+[data-theme="winxp"] .kh-cal-day-selected {
+  background: linear-gradient(180deg, #3c91ff 0%, #0a58ec 100%);
+  color: #ffffff;
+  border: 1px solid #00309c;
+  font-weight: 700;
+}
+[data-theme="winxp"] .kh-cal-dot {
+  background-color: #3c9b24;
+  box-shadow: none;
+}
+[data-theme="winxp"] .kh-cal-day-selected .kh-cal-dot {
+  background-color: #ffffff;
+}
+
+[data-theme="winxp"] .kh-badge-count {
+  background-color: #e0432d;
+  color: #ffffff;
+  border-radius: 9999px;
+}
+
+[data-theme="winxp"] .kh-card-hover-title:hover,
+[data-theme="winxp"] .group:hover .kh-card-hover-title {
+  color: #0a58ec;
+}
+
+/* =====================================================================
+   MATRIX THEME
+   Pure phosphor green (#00FF41) on deep CRT black, subtle scanlines,
+   digital rain canvas behind panels, JetBrains Mono everywhere
+   ===================================================================== */
+
+[data-theme="matrix"] {
+  --font-display: "JetBrains Mono", "Courier New", monospace;
+  --font-sans: "JetBrains Mono", "Courier New", monospace;
+  --font-mono: "JetBrains Mono", "Courier New", monospace;
+}
+
+[data-theme="matrix"] body {
+  background-color: #000000;
+  color: #b7ffca;
+  font-family: "JetBrains Mono", "Courier New", monospace;
+}
+
+[data-theme="matrix"] .kh-app {
+  background-color: #000500;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 255, 65, 0.03) 0px,
+      rgba(0, 255, 65, 0.03) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  color: #b7ffca;
+}
+
+/* Keep interactive layers cleanly above the MatrixRain canvas */
+[data-theme="matrix"] .kh-app > header,
+[data-theme="matrix"] .kh-app > main,
+[data-theme="matrix"] .kh-app > section,
+[data-theme="matrix"] .kh-app > footer {
+  position: relative;
+  z-index: 10;
+}
+
+[data-theme="matrix"] .kh-header {
+  background-color: rgba(0, 10, 2, 0.92);
+  border-bottom: 1px solid #00ff41;
+  box-shadow: 0 2px 16px rgba(0, 255, 65, 0.22);
+}
+
+[data-theme="matrix"] .kh-header-mobile {
+  background-color: rgba(0, 10, 2, 0.96);
+  border-top: 1px solid #008f11;
+}
+
+[data-theme="matrix"] .kh-brand-title {
+  color: #00ff41;
+  text-shadow: 0 0 10px rgba(0, 255, 65, 0.65);
+}
+
+[data-theme="matrix"] .kh-brand-badge {
+  background-color: #00ff41;
+  color: #000000;
+  border-radius: 2px;
+  box-shadow: 0 0 12px rgba(0, 255, 65, 0.75);
+}
+
+[data-theme="matrix"] .kh-nav-link {
+  color: #6fe38d;
+  border-bottom: 2px solid transparent;
+}
+[data-theme="matrix"] .kh-nav-link:hover {
+  color: #00ff41;
+  text-shadow: 0 0 8px rgba(0, 255, 65, 0.6);
+}
+[data-theme="matrix"] .kh-nav-link-active {
+  color: #00ff41;
+  border-bottom: 2px solid #00ff41;
+  text-shadow: 0 0 10px rgba(0, 255, 65, 0.8);
+}
+
+[data-theme="matrix"] .kh-page-banner {
+  background-color: rgba(0, 14, 4, 0.88);
+  border: 1px solid #008f11;
+  border-radius: 2px;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 0 18px rgba(0, 255, 65, 0.14), inset 0 0 24px rgba(0, 255, 65, 0.04);
+}
+
+[data-theme="matrix"] .kh-panel {
+  background-color: rgba(0, 14, 4, 0.9);
+  color: #b7ffca;
+  border: 1px solid #008f11;
+  border-radius: 2px;
+  box-shadow: 0 0 16px rgba(0, 255, 65, 0.12);
+}
+[data-theme="matrix"] .kh-panel-header {
+  background-color: rgba(0, 32, 8, 0.92);
+  color: #00ff41;
+}
+[data-theme="matrix"] .kh-panel-header:hover {
+  background-color: rgba(0, 48, 12, 0.95);
+}
+[data-theme="matrix"] .kh-panel-body {
+  background-color: rgba(0, 10, 2, 0.88);
+  color: #b7ffca;
+  border-top: 1px solid #005c0b;
+}
+
+[data-theme="matrix"] .kh-subpanel {
+  background-color: rgba(0, 18, 4, 0.92);
+  color: #b7ffca;
+  border: 1px solid #005c0b;
+  border-radius: 2px;
+}
+
+[data-theme="matrix"] .kh-calendar-box {
+  background-color: #000b02;
+  color: #b7ffca;
+  border: 1px solid #00ff41;
+  border-radius: 2px;
+  box-shadow: 0 0 22px rgba(0, 255, 65, 0.28);
+}
+
+[data-theme="matrix"] .kh-card {
+  background-color: rgba(0, 14, 4, 0.9);
+  color: #b7ffca;
+  border: 1px solid #008f11;
+  border-radius: 2px;
+  box-shadow: 0 0 10px rgba(0, 255, 65, 0.12);
+}
+[data-theme="matrix"] .kh-card:hover {
+  background-color: rgba(0, 24, 6, 0.95);
+  border-color: #00ff41;
+  box-shadow: 0 0 18px rgba(0, 255, 65, 0.36);
+}
+[data-theme="matrix"] .kh-card-divider {
+  border-color: #005c0b;
+}
+
+[data-theme="matrix"] .kh-date-box {
+  background-color: #001404;
+  color: #00ff41;
+  border: 1px solid #008f11;
+  border-radius: 2px;
+}
+[data-theme="matrix"] .kh-date-box-dow {
+  color: #00ff41;
+}
+[data-theme="matrix"] .kh-date-box-day {
+  color: #d8ffe1;
+  text-shadow: 0 0 8px rgba(0, 255, 65, 0.65);
+}
+[data-theme="matrix"] .kh-date-box-mon {
+  color: #4dc46a;
+}
+
+[data-theme="matrix"] .kh-text-primary {
+  color: #d8ffe1;
+}
+[data-theme="matrix"] .kh-text-secondary {
+  color: #8df0a5;
+}
+[data-theme="matrix"] .kh-text-muted {
+  color: #4eb869;
+}
+[data-theme="matrix"] .kh-accent-text {
+  color: #00ff41;
+  text-shadow: 0 0 8px rgba(0, 255, 65, 0.55);
+}
+
+[data-theme="matrix"] .kh-input {
+  background-color: #000b02;
+  color: #00ff41;
+  border: 1px solid #008f11;
+  border-radius: 2px;
+}
+[data-theme="matrix"] .kh-input::placeholder {
+  color: #2f7a42;
+}
+[data-theme="matrix"] .kh-input:focus {
+  border-color: #00ff41;
+  box-shadow: 0 0 12px rgba(0, 255, 65, 0.35);
+}
+[data-theme="matrix"] .kh-input option {
+  background-color: #000b02;
+  color: #00ff41;
+}
+
+[data-theme="matrix"] .kh-select-wrap {
+  background-color: #000b02;
+  color: #00ff41;
+  border: 1px solid #008f11;
+  border-radius: 2px;
+}
+[data-theme="matrix"] .kh-select-wrap select {
+  color: #00ff41;
+}
+[data-theme="matrix"] .kh-select-wrap option {
+  background-color: #000b02;
+  color: #00ff41;
+}
+
+[data-theme="matrix"] .kh-btn-primary {
+  background-color: #00ff41;
+  color: #000000;
+  border: 1px solid #00ff41;
+  border-radius: 2px;
+  box-shadow: 0 0 14px rgba(0, 255, 65, 0.55);
+}
+[data-theme="matrix"] .kh-btn-primary:hover {
+  background-color: #5cff85;
+  color: #000000;
+  box-shadow: 0 0 20px rgba(0, 255, 65, 0.8);
+}
+
+[data-theme="matrix"] .kh-btn-secondary {
+  background-color: #001404;
+  color: #96f5af;
+  border: 1px solid #008f11;
+  border-radius: 2px;
+}
+[data-theme="matrix"] .kh-btn-secondary:hover {
+  background-color: #002908;
+  border-color: #00ff41;
+  color: #00ff41;
+}
+
+[data-theme="matrix"] .kh-btn-toggle-off {
+  background-color: #020802;
+  color: #2f5c39;
+  border: 1px dashed #1e4d29;
+  border-radius: 2px;
+  text-decoration: line-through;
+}
+
+[data-theme="matrix"] .kh-btn-toggle-on {
+  background-color: #001f07;
+  color: #00ff41;
+  border: 1px solid #00a82d;
+  border-radius: 2px;
+}
+[data-theme="matrix"] .kh-btn-toggle-on:hover {
+  background-color: #00330b;
+  border-color: #00ff41;
+}
+
+[data-theme="matrix"] .kh-btn-icon {
+  background-color: #001404;
+  color: #00ff41;
+  border: 1px solid #008f11;
+  border-radius: 2px;
+}
+[data-theme="matrix"] .kh-btn-icon:hover {
+  background-color: #002908;
+  border-color: #00ff41;
+}
+[data-theme="matrix"] .kh-btn-icon-active {
+  background-color: #00ff41;
+  color: #000000;
+  border: 1px solid #00ff41;
+  border-radius: 2px;
+  box-shadow: 0 0 12px rgba(0, 255, 65, 0.65);
+}
+
+[data-theme="matrix"] .kh-banner {
+  background-color: rgba(0, 12, 3, 0.94);
+  color: #b7ffca;
+  border-top: 1px solid #00ff41;
+}
+
+[data-theme="matrix"] .kh-footer {
+  background-color: rgba(0, 8, 2, 0.96);
+  color: #6fe38d;
+  border-top: 1px solid #00ff41;
+  box-shadow: 0 -2px 16px rgba(0, 255, 65, 0.16);
+}
+
+[data-theme="matrix"] .kh-modal-overlay {
+  background-color: rgba(0, 8, 0, 0.84);
+  backdrop-filter: blur(4px);
+}
+[data-theme="matrix"] .kh-modal {
+  background-color: #000e04;
+  color: #b7ffca;
+  border: 1px solid #00ff41;
+  border-radius: 2px;
+  box-shadow: 0 0 32px rgba(0, 255, 65, 0.35);
+}
+[data-theme="matrix"] .kh-modal-header {
+  background-color: #001f07;
+  color: #00ff41;
+  border-bottom: 1px solid #008f11;
+}
+[data-theme="matrix"] .kh-modal-icon-badge {
+  background-color: #00ff41;
+  color: #000000;
+  border: 1px solid #00ff41;
+  border-radius: 2px;
+}
+[data-theme="matrix"] .kh-modal-footer {
+  background-color: #000b02;
+  border-top: 1px solid #008f11;
+}
+
+[data-theme="matrix"] .kh-flyer-fade {
+  background: linear-gradient(to top, #000e04, rgba(0, 14, 4, 0.35), transparent);
+}
+[data-theme="matrix"] .kh-danger-text {
+  color: #ff5555;
+}
+[data-theme="matrix"] .kh-error-box {
+  background-color: #1f0505;
+  border: 1px solid #ff3333;
+  color: #ff9999;
+  border-radius: 2px;
+}
+
+[data-theme="matrix"] .kh-band-row {
+  background-color: #001204;
+  color: #b7ffca;
+  border: 1px solid #006b14;
+  border-radius: 2px;
+}
+
+[data-theme="matrix"] .kh-theme-cycle-btn {
+  background-color: #001a05;
+  color: #00ff41;
+  border: 1px solid #00ff41;
+  border-radius: 2px;
+  box-shadow: 0 0 12px rgba(0, 255, 65, 0.38);
+}
+[data-theme="matrix"] .kh-theme-cycle-btn:hover {
+  background-color: #00ff41;
+  color: #000000;
+}
+[data-theme="matrix"] .kh-theme-opt {
+  background-color: #001003;
+  color: #6fe38d;
+  border: 1px solid #006b14;
+  border-radius: 2px;
+}
+[data-theme="matrix"] .kh-theme-opt:hover {
+  border-color: #00ff41;
+  color: #00ff41;
+}
+[data-theme="matrix"] .kh-theme-opt-active {
+  background-color: #00ff41;
+  color: #000000;
+  border: 1px solid #00ff41;
+  border-radius: 2px;
+  box-shadow: 0 0 10px rgba(0, 255, 65, 0.6);
+}
+
+[data-theme="matrix"] .kh-cal-day {
+  background-color: #000f03;
+  color: #4eb869;
+  border: 1px solid #003b0a;
+  border-radius: 2px;
+}
+[data-theme="matrix"] .kh-cal-day:hover {
+  background-color: #002908;
+  border-color: #00ff41;
+  color: #00ff41;
+}
+[data-theme="matrix"] .kh-cal-day-has-events {
+  background-color: #002409;
+  color: #d8ffe1;
+  border: 1px solid #00cc33;
+  font-weight: 700;
+}
+[data-theme="matrix"] .kh-cal-day-selected {
+  background-color: #00ff41;
+  color: #000000;
+  border: 1px solid #00ff41;
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(0, 255, 65, 0.7);
+}
+[data-theme="matrix"] .kh-cal-dot {
+  background-color: #00ff41;
+  box-shadow: 0 0 6px #00ff41;
+}
+[data-theme="matrix"] .kh-cal-day-selected .kh-cal-dot {
+  background-color: #000000;
+}
+
+[data-theme="matrix"] .kh-badge-count {
+  background-color: #00ff41;
+  color: #000000;
+  border-radius: 2px;
+}
+
+[data-theme="matrix"] .kh-card-hover-title:hover,
+[data-theme="matrix"] .group:hover .kh-card-hover-title {
+  color: #00ff41;
+  text-shadow: 0 0 8px rgba(0, 255, 65, 0.65);
+}
+
+/* =====================================================================
+   80s ULTRA PUNK FANZINE THEME
+   Photocopied zine halftone wall, hazard stripes, acid yellow (#FFE600),
+   shock magenta (#FF007F), raw newsprint ink, skewed ransom-cut cards
+   ===================================================================== */
+
+[data-theme="punk80s"] {
+  --font-display: "Anton", "Permanent Marker", sans-serif;
+  --font-sans: "Special Elite", "JetBrains Mono", monospace;
+  --font-mono: "Special Elite", "Courier New", monospace;
+}
+
+[data-theme="punk80s"] body {
+  background-color: #111111;
+  color: #f4f0e1;
+  font-family: "Special Elite", "JetBrains Mono", monospace;
+}
+
+[data-theme="punk80s"] .kh-app {
+  background-color: #111111;
+  background-image:
+    radial-gradient(rgba(255, 230, 0, 0.11) 1.5px, transparent 1.5px),
+    radial-gradient(rgba(255, 0, 127, 0.11) 1.5px, transparent 1.5px),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 2px,
+      transparent 2px,
+      transparent 10px
+    );
+  background-size: 20px 20px, 28px 28px, auto;
+  background-position: 0 0, 10px 10px, 0 0;
+  color: #f4f0e1;
+}
+
+[data-theme="punk80s"] .kh-header {
+  background-color: #0b0b0b;
+  border-style: solid;
+  border-width: 0 0 5px 0;
+  border-color: transparent;
+  border-image: repeating-linear-gradient(
+    -45deg,
+    #ffe600 0px,
+    #ffe600 12px,
+    #000000 12px,
+    #000000 24px
+  ) 5;
+  box-shadow: 0 5px 0 #ff007f;
+}
+
+[data-theme="punk80s"] .kh-header-mobile {
+  background-color: #141414;
+  border-top: 2px dashed #ffe600;
+}
+
+[data-theme="punk80s"] .kh-brand-title {
+  font-family: "Permanent Marker", "Anton", sans-serif;
+  color: #ffe600;
+  letter-spacing: 0.03em;
+  text-shadow: 2px 2px 0 #ff007f;
+}
+
+[data-theme="punk80s"] .kh-brand-badge {
+  background-color: #ff007f;
+  color: #000000;
+  border-radius: 0px;
+  border: 2px solid #ffe600;
+  transform: rotate(-3deg);
+  display: inline-block;
+  box-shadow: 3px 3px 0 #ffe600;
+}
+
+[data-theme="punk80s"] .kh-nav-link {
+  color: #f4f0e1;
+  border-bottom: 3px solid transparent;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+[data-theme="punk80s"] .kh-nav-link:hover {
+  color: #ffe600;
+  border-bottom-color: #ff007f;
+}
+[data-theme="punk80s"] .kh-nav-link-active {
+  background-color: #ffe600;
+  color: #000000;
+  padding: 0.2rem 0.5rem;
+  border-bottom: 3px solid #ff007f;
+  transform: rotate(-1.5deg);
+}
+
+[data-theme="punk80s"] .kh-page-banner {
+  background-color: #ffe600;
+  color: #000000;
+  border: 4px solid #000000;
+  border-radius: 0px;
+  padding: 1rem 1.25rem;
+  transform: rotate(-0.4deg);
+  box-shadow: 7px 7px 0 #ff007f, 11px 11px 0 #000000;
+}
+[data-theme="punk80s"] .kh-page-banner .kh-text-primary {
+  color: #000000;
+  font-family: "Anton", "Permanent Marker", sans-serif;
+  letter-spacing: 0.04em;
+  text-shadow: 2px 2px 0 #ff007f;
+}
+[data-theme="punk80s"] .kh-page-banner .kh-text-muted {
+  color: #1a1a1a;
+}
+[data-theme="punk80s"] .kh-page-banner .kh-accent-text {
+  color: #c8005e;
+}
+
+[data-theme="punk80s"] .kh-panel {
+  background-color: #f4f0e1;
+  color: #111111;
+  border: 3px solid #000000;
+  border-radius: 0px;
+  box-shadow: 6px 6px 0 #ffe600;
+}
+[data-theme="punk80s"] .kh-panel-header {
+  background-color: #000000;
+  color: #ffe600;
+  border-bottom: 3px dashed #ff007f;
+}
+[data-theme="punk80s"] .kh-panel-header:hover {
+  background-color: #1a1a1a;
+}
+[data-theme="punk80s"] .kh-panel-header * {
+  color: #ffe600;
+}
+[data-theme="punk80s"] .kh-panel-body {
+  background-color: #181818;
+  color: #f4f0e1;
+  border-top: 2px dashed #ffe600;
+}
+
+[data-theme="punk80s"] .kh-subpanel {
+  background-color: #0f0f0f;
+  color: #f4f0e1;
+  border: 2px dashed #ffe600;
+  border-radius: 0px;
+}
+
+[data-theme="punk80s"] .kh-calendar-box {
+  background-color: #f4f0e1;
+  color: #000000;
+  border: 3px solid #000000;
+  border-radius: 0px;
+  box-shadow: 6px 6px 0 #ff007f;
+}
+
+[data-theme="punk80s"] .kh-card {
+  background-color: #191919;
+  color: #f4f0e1;
+  border: 3px solid #f4f0e1;
+  border-radius: 0px;
+  box-shadow: 5px 5px 0 #ff007f;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+[data-theme="punk80s"] .kh-card:nth-child(3n+1) {
+  transform: rotate(-0.6deg);
+}
+[data-theme="punk80s"] .kh-card:nth-child(3n+2) {
+  transform: rotate(0.5deg);
+  box-shadow: 5px 5px 0 #ffe600;
+}
+[data-theme="punk80s"] .kh-card:hover {
+  background-color: #000000;
+  border-color: #ffe600;
+  transform: rotate(0deg) translate(-2px, -2px);
+  box-shadow: 7px 7px 0 #ff007f, 10px 10px 0 #ffe600;
+}
+[data-theme="punk80s"] .kh-card-divider {
+  border-color: #ffe600;
+  border-style: dashed;
+}
+
+[data-theme="punk80s"] .kh-date-box {
+  background-color: #ffe600;
+  color: #000000;
+  border: 3px solid #000000;
+  border-radius: 0px;
+  transform: rotate(-2deg);
+  box-shadow: 3px 3px 0 #ff007f;
+}
+[data-theme="punk80s"] .kh-date-box-dow {
+  color: #000000;
+}
+[data-theme="punk80s"] .kh-date-box-day {
+  color: #000000;
+  font-family: "Anton", sans-serif;
+}
+[data-theme="punk80s"] .kh-date-box-mon {
+  color: #b50054;
+}
+
+[data-theme="punk80s"] .kh-text-primary {
+  color: #f4f0e1;
+}
+[data-theme="punk80s"] .kh-text-secondary {
+  color: #ffe600;
+}
+[data-theme="punk80s"] .kh-text-muted {
+  color: #d6cbb3;
+}
+[data-theme="punk80s"] .kh-accent-text {
+  color: #ff2e93;
+}
+
+[data-theme="punk80s"] .kh-input {
+  background-color: #000000;
+  color: #ffe600;
+  border: 2px solid #ffe600;
+  border-radius: 0px;
+}
+[data-theme="punk80s"] .kh-input::placeholder {
+  color: #a89f82;
+}
+[data-theme="punk80s"] .kh-input:focus {
+  border-color: #ff007f;
+  box-shadow: 3px 3px 0 #ff007f;
+}
+[data-theme="punk80s"] .kh-input option {
+  background-color: #000000;
+  color: #ffe600;
+}
+
+[data-theme="punk80s"] .kh-select-wrap {
+  background-color: #000000;
+  color: #ffe600;
+  border: 2px solid #ffe600;
+  border-radius: 0px;
+}
+[data-theme="punk80s"] .kh-select-wrap select {
+  color: #ffe600;
+}
+[data-theme="punk80s"] .kh-select-wrap option {
+  background-color: #000000;
+  color: #ffe600;
+}
+
+[data-theme="punk80s"] .kh-btn-primary {
+  background-color: #ff007f;
+  color: #000000;
+  border: 2px solid #ffe600;
+  border-radius: 0px;
+  font-family: "Anton", sans-serif;
+  letter-spacing: 0.05em;
+  box-shadow: 3px 3px 0 #ffe600;
+}
+[data-theme="punk80s"] .kh-btn-primary:hover {
+  background-color: #ffe600;
+  color: #000000;
+  border-color: #ff007f;
+  box-shadow: 4px 4px 0 #ff007f;
+}
+
+[data-theme="punk80s"] .kh-btn-secondary {
+  background-color: #111111;
+  color: #f4f0e1;
+  border: 2px solid #f4f0e1;
+  border-radius: 0px;
+}
+[data-theme="punk80s"] .kh-btn-secondary:hover {
+  background-color: #ffe600;
+  color: #000000;
+  border-color: #000000;
+  box-shadow: 3px 3px 0 #ff007f;
+}
+
+[data-theme="punk80s"] .kh-btn-toggle-off {
+  background-color: #0c0c0c;
+  color: #777777;
+  border: 2px dashed #555555;
+  border-radius: 0px;
+  text-decoration: line-through;
+}
+
+[data-theme="punk80s"] .kh-btn-toggle-on {
+  background-color: #000000;
+  color: #ffe600;
+  border: 2px solid #ffe600;
+  border-radius: 0px;
+}
+[data-theme="punk80s"] .kh-btn-toggle-on:hover {
+  background-color: #ff007f;
+  color: #000000;
+  border-color: #000000;
+}
+
+[data-theme="punk80s"] .kh-btn-icon {
+  background-color: #000000;
+  color: #ffe600;
+  border: 2px solid #ffe600;
+  border-radius: 0px;
+}
+[data-theme="punk80s"] .kh-btn-icon:hover {
+  background-color: #ff007f;
+  color: #000000;
+  border-color: #ffe600;
+}
+[data-theme="punk80s"] .kh-btn-icon-active {
+  background-color: #ff007f;
+  color: #000000;
+  border: 2px solid #ffe600;
+  border-radius: 0px;
+  box-shadow: 2px 2px 0 #ffe600;
+}
+
+[data-theme="punk80s"] .kh-banner {
+  background-color: #0e0e0e;
+  color: #f4f0e1;
+  border-top: 3px dashed #ff007f;
+}
+
+[data-theme="punk80s"] .kh-footer {
+  background-color: #000000;
+  color: #f4f0e1;
+  border-style: solid;
+  border-width: 5px 0 0 0;
+  border-color: transparent;
+  border-image: repeating-linear-gradient(
+    -45deg,
+    #ffe600 0px,
+    #ffe600 12px,
+    #000000 12px,
+    #000000 24px
+  ) 5;
+}
+
+[data-theme="punk80s"] .kh-modal-overlay {
+  background-color: rgba(0, 0, 0, 0.86);
+  backdrop-filter: contrast(1.1);
+}
+[data-theme="punk80s"] .kh-modal {
+  background-color: #161616;
+  color: #f4f0e1;
+  border: 4px solid #ffe600;
+  border-radius: 0px;
+  box-shadow: 9px 9px 0 #ff007f;
+}
+[data-theme="punk80s"] .kh-modal-header {
+  background-color: #000000;
+  color: #ffe600;
+  border-bottom: 3px dashed #ff007f;
+}
+[data-theme="punk80s"] .kh-modal-icon-badge {
+  background-color: #ff007f;
+  color: #000000;
+  border: 2px solid #ffe600;
+  border-radius: 0px;
+  transform: rotate(-3deg);
+}
+[data-theme="punk80s"] .kh-modal-footer {
+  background-color: #0d0d0d;
+  border-top: 3px dashed #ffe600;
+}
+
+[data-theme="punk80s"] .kh-flyer-fade {
+  background: linear-gradient(to top, #161616, rgba(22, 22, 22, 0.35), transparent);
+}
+[data-theme="punk80s"] .kh-danger-text {
+  color: #ff2a2a;
+}
+[data-theme="punk80s"] .kh-error-box {
+  background-color: #2b0000;
+  border: 2px dashed #ff2a2a;
+  color: #ffcccc;
+  border-radius: 0px;
+}
+
+[data-theme="punk80s"] .kh-band-row {
+  background-color: #0a0a0a;
+  color: #f4f0e1;
+  border: 2px solid #f4f0e1;
+  border-radius: 0px;
+}
+
+[data-theme="punk80s"] .kh-theme-cycle-btn {
+  background-color: #ffe600;
+  color: #000000;
+  border: 2px solid #000000;
+  border-radius: 0px;
+  transform: rotate(-1deg);
+  box-shadow: 3px 3px 0 #ff007f;
+}
+[data-theme="punk80s"] .kh-theme-cycle-btn:hover {
+  background-color: #ff007f;
+  color: #000000;
+  box-shadow: 3px 3px 0 #ffe600;
+}
+[data-theme="punk80s"] .kh-theme-opt {
+  background-color: #111111;
+  color: #f4f0e1;
+  border: 2px solid #555555;
+  border-radius: 0px;
+}
+[data-theme="punk80s"] .kh-theme-opt:hover {
+  border-color: #ffe600;
+  color: #ffe600;
+}
+[data-theme="punk80s"] .kh-theme-opt-active {
+  background-color: #ff007f;
+  color: #000000;
+  border: 2px solid #ffe600;
+  border-radius: 0px;
+  font-weight: 800;
+  box-shadow: 2px 2px 0 #ffe600;
+}
+
+[data-theme="punk80s"] .kh-cal-day {
+  background-color: #f4f0e1;
+  color: #222222;
+  border: 1.5px solid #000000;
+  border-radius: 0px;
+}
+[data-theme="punk80s"] .kh-cal-day:hover {
+  background-color: #ffe600;
+  color: #000000;
+}
+[data-theme="punk80s"] .kh-cal-day-has-events {
+  background-color: #ffe600;
+  color: #000000;
+  border: 2px solid #000000;
+  font-weight: 900;
+}
+[data-theme="punk80s"] .kh-cal-day-selected {
+  background-color: #ff007f;
+  color: #000000;
+  border: 2px solid #000000;
+  font-weight: 900;
+  box-shadow: 2px 2px 0 #000000;
+}
+[data-theme="punk80s"] .kh-cal-dot {
+  background-color: #ff007f;
+  box-shadow: none;
+}
+[data-theme="punk80s"] .kh-cal-day-selected .kh-cal-dot {
+  background-color: #ffe600;
+}
+
+[data-theme="punk80s"] .kh-badge-count {
+  background-color: #ff007f;
+  color: #000000;
+  border: 1.5px solid #000000;
+  border-radius: 0px;
+}
+
+[data-theme="punk80s"] .kh-card-hover-title:hover,
+[data-theme="punk80s"] .group:hover .kh-card-hover-title {
+  color: #ffe600;
+}

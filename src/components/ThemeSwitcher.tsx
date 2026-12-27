@@ -1,5 +1,5 @@
 import React from 'react';
-import { Flame, Monitor } from 'lucide-react';
+import { Flame, Monitor, Terminal } from 'lucide-react';
 import { AppTheme } from '../utils/storage';
 
 interface ThemeSwitcherProps {
@@ -11,6 +11,9 @@ const THEMES: { id: AppTheme; label: string; shortLabel: string; description: st
   { id: 'konzihub', label: 'Konzi-Hub', shortLabel: 'Konzi-Hub', description: 'Original Dark & Orange' },
   { id: 'win98', label: 'Windows 98', shortLabel: 'Win 98', description: 'Retro Desktop 1998' },
   { id: 'hellokitty', label: 'Hello Kitty', shortLabel: 'Hello Kitty', description: 'Süß, bunt & knallig' },
+  { id: 'winxp', label: 'Windows XP', shortLabel: 'Win XP', description: 'Luna Blau & Bliss Wiese' },
+  { id: 'matrix', label: 'Matrix', shortLabel: 'Matrix', description: 'Grüner Code auf Schwarz' },
+  { id: 'punk80s', label: '80s Punk', shortLabel: '80s Punk', description: 'Fanzine, Neon & Anarchie' },
 ];
 
 export const HelloKittyBowSvg: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
@@ -45,6 +48,23 @@ export const Win98LogoSvg: React.FC<{ className?: string }> = ({ className = 'w-
   </svg>
 );
 
+export const WinXpLogoSvg: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path d="M2 5.5C5 3.5 8 4 11.5 5.8V11.5C8 9.8 5 9.2 2 11V5.5Z" fill="#F1511B" />
+    <path d="M12.5 6.2C16 8 19 8.2 22 6.2V11.8C19 13.7 16 13.5 12.5 11.8V6.2Z" fill="#80CC28" />
+    <path d="M2 12.5C5 10.7 8 11.2 11.5 13V18.8C8 17 5 16.5 2 18.2V12.5Z" fill="#00ADEF" />
+    <path d="M12.5 13.4C16 15.2 19 15.5 22 13.5V19C19 21 16 20.8 12.5 19V13.4Z" fill="#FBBC09" />
+  </svg>
+);
+
+export const AnarchySvg: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <circle cx="12" cy="12" r="9" stroke="#FF007F" strokeWidth="2.2" />
+    <path d="M7.5 19.5L12 3.5L16.5 19.5" stroke="#FFE600" strokeWidth="2.3" strokeLinecap="square" strokeLinejoin="miter" />
+    <path d="M4.5 14L19.5 12.5" stroke="#FFE600" strokeWidth="2.2" strokeLinecap="square" />
+  </svg>
+);
+
 export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ theme, onSelectTheme }) => {
   const currentIdx = THEMES.findIndex(t => t.id === theme);
   const currentTheme = THEMES[currentIdx] || THEMES[0];
@@ -54,10 +74,13 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ theme, onSelectThe
     onSelectTheme(nextTheme.id);
   };
 
-  const renderIcon = (id: AppTheme) => {
-    if (id === 'win98') return <Win98LogoSvg className="w-3.5 h-3.5 shrink-0" />;
-    if (id === 'hellokitty') return <HelloKittyBowSvg className="w-4 h-3 shrink-0" />;
-    return <Flame className="w-3.5 h-3.5 shrink-0 text-[#FF9000]" />;
+  const renderIcon = (id: AppTheme, compact = false, active = false) => {
+    if (id === 'win98') return compact ? <Monitor className="w-3 h-3 shrink-0" /> : <Win98LogoSvg className="w-3.5 h-3.5 shrink-0" />;
+    if (id === 'hellokitty') return <HelloKittyBowSvg className={compact ? 'w-3.5 h-2.5 shrink-0' : 'w-4 h-3 shrink-0'} />;
+    if (id === 'winxp') return <WinXpLogoSvg className={compact ? 'w-3 h-3 shrink-0' : 'w-3.5 h-3.5 shrink-0'} />;
+    if (id === 'matrix') return <Terminal className={compact ? `w-3 h-3 shrink-0 ${active ? '' : 'text-[#00FF41]'}` : 'w-3.5 h-3.5 shrink-0'} />;
+    if (id === 'punk80s') return <AnarchySvg className={compact ? 'w-3.5 h-3.5 shrink-0' : 'w-4 h-4 shrink-0'} />;
+    return <Flame className={compact ? `w-3 h-3 shrink-0 ${active ? '' : 'text-[#FF9000]'}` : 'w-3.5 h-3.5 shrink-0 text-[#FF9000]'} />;
   };
 
   return (
@@ -69,13 +92,13 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ theme, onSelectThe
         className="kh-theme-cycle-btn inline-flex items-center gap-2 px-3 py-1.5 text-xs font-bold whitespace-nowrap cursor-pointer transition-all"
         title={`Zum nächsten Theme wechseln: ${nextTheme.label}`}
       >
-        {renderIcon(theme)}
+        {renderIcon(theme, false, true)}
         <span>Theme: {currentTheme.label}</span>
         <span className="opacity-70 font-normal hidden sm:inline">→ {nextTheme.shortLabel}</span>
       </button>
 
       {/* Quick Direct Select Buttons */}
-      <div className="inline-flex items-center gap-1 kh-theme-pill-group" role="group" aria-label="Theme direkt wählen">
+      <div className="inline-flex flex-wrap items-center justify-center gap-1 kh-theme-pill-group" role="group" aria-label="Theme direkt wählen">
         {THEMES.map(t => {
           const isActive = t.id === theme;
           return (
@@ -89,13 +112,7 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({ theme, onSelectThe
                 isActive ? 'kh-theme-opt-active' : 'kh-theme-opt'
               }`}
             >
-              {t.id === 'win98' ? (
-                <Monitor className="w-3 h-3 shrink-0" />
-              ) : t.id === 'hellokitty' ? (
-                <HelloKittyBowSvg className="w-3.5 h-2.5 shrink-0" />
-              ) : (
-                <Flame className="w-3 h-3 shrink-0" />
-              )}
+              {renderIcon(t.id, true, isActive)}
               <span>{t.shortLabel}</span>
             </button>
           );

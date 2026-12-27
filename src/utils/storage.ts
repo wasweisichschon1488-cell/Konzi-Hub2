@@ -11,7 +11,7 @@ const LEGACY_RULES_KEY = 'underground_radar_notification_rules';
 const LEGACY_SETTINGS_KEY = 'underground_radar_settings';
 const LEGACY_LAST_SCAN_SEEN_KEY = 'underground_radar_last_seen_timestamp';
 
-export type AppTheme = 'konzihub' | 'win98' | 'hellokitty';
+export type AppTheme = 'konzihub' | 'win98' | 'hellokitty' | 'winxp' | 'matrix' | 'punk80s';
 
 export interface UserSettings {
   soundEnabled: boolean;

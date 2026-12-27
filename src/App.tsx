@@ -10,6 +10,8 @@ import { NotificationModal } from './components/NotificationModal';
 import { SourcesModal } from './components/SourcesModal';
 import { AiScoutModal } from './components/AiScoutModal';
 import { ThemeSwitcher } from './components/ThemeSwitcher';
+import { MatrixRain } from './components/MatrixRain';
+import xpWallpaperUrl from './assets/images/xp_rolling_hill_1798374513139.jpg';
 import { exportToIcs } from './utils/calendar';
 import { playNotificationSound } from './utils/audio';
 import { runClientSideScan } from './utils/clientScraper';
@@ -88,7 +90,7 @@ export default function App() {
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute('data-theme', theme);
-    if (theme === 'konzihub') {
+    if (theme === 'konzihub' || theme === 'matrix' || theme === 'punk80s') {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
@@ -543,7 +545,17 @@ export default function App() {
   };
 
   return (
-    <div className="kh-app min-h-screen bg-black text-white flex flex-col bg-poster-grid selection:bg-[#FF9000] selection:text-black">
+    <div className="kh-app relative min-h-screen bg-black text-white flex flex-col bg-poster-grid selection:bg-[#FF9000] selection:text-black">
+      {theme === 'matrix' && <MatrixRain />}
+      {theme === 'winxp' && (
+        <img
+          src={xpWallpaperUrl}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          className="fixed inset-0 z-0 w-full h-full object-cover object-center pointer-events-none select-none"
+        />
+      )}
       {/* 1. Header adhering to Top Bar Contract */}
       <Header
         currentView={currentView}
